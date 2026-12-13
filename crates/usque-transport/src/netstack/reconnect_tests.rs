@@ -473,8 +473,10 @@ fn first_reconnect_keeps_the_carrier_that_was_working() {
         TransportPolicy::Auto
     );
     // An explicit user choice is never rewritten.
-    let mut pinned = Profile::default();
-    pinned.transport = TransportPolicy::Http3;
+    let pinned = Profile {
+        transport: TransportPolicy::Http3,
+        ..Profile::default()
+    };
     assert_eq!(
         sticky_reconnect_profile(&pinned, Transport::Http2, true).transport,
         TransportPolicy::Http3
