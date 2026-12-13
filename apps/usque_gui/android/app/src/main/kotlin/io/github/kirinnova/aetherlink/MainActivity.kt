@@ -160,8 +160,10 @@ class MainActivity : FlutterFragmentActivity() {
                 identityExecutor.execute {
                     val savedPath =
                         runCatching {
-                            val target = File(filesDir, "theme_background.img")
-                            val temp = File(filesDir, "theme_background.img.tmp")
+                            val assetDir = File(filesDir, "theme_assets").apply { mkdirs() }
+                            val stamp = System.currentTimeMillis()
+                            val target = File(assetDir, "theme_asset_${stamp}.img")
+                            val temp = File(assetDir, "theme_asset_${stamp}.tmp")
                             contentResolver.openInputStream(uri)?.use { input ->
                                 temp.outputStream().use { output ->
                                     val buffer = ByteArray(16 * 1024)

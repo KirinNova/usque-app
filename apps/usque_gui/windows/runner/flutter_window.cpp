@@ -159,7 +159,7 @@ std::optional<flutter::EncodableMap> ReadWarpConfiguration(
   DWORD options = 0;
   dialog->GetOptions(&options);
   dialog->SetOptions(options | FOS_FILEMUSTEXIST | FOS_PATHMUSTEXIST |
-                     FOS_FORCEFILESYSTEM);
+                     FOS_FORCEFILESYSTEM | FOS_NOCHANGEDIR);
   const HRESULT shown = dialog->Show(owner);
   if (shown == HRESULT_FROM_WIN32(ERROR_CANCELLED)) cancelled = true;
   IShellItem* item = nullptr;

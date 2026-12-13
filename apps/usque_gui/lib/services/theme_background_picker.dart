@@ -1,7 +1,10 @@
 import 'package:flutter/services.dart';
 
+typedef ThemeImagePickResult = ({bool available, String? path});
+
 /// Opens the platform's native image picker and returns a persisted local file
-/// path for the custom theme background, or `null` if cancelled or unavailable.
+/// path for a custom theme image, distinguishing user cancellation from an
+/// unavailable native picker.
 class ThemeBackgroundPicker {
   const ThemeBackgroundPicker._();
 
@@ -9,17 +12,20 @@ class ThemeBackgroundPicker {
     'io.github.kirinnova.aetherlink/engine',
   );
 
-  static Future<String?> pickImagePath() async {
+  static Future<ThemeImagePickResult> pickImagePath() async {
     try {
       final path = await _channel.invokeMethod<String>(
         'pickThemeBackgroundImage',
       );
       final trimmed = path?.trim();
-      return (trimmed == null || trimmed.isEmpty) ? null : trimmed;
+      return (
+        available: true,
+        path: (trimmed == null || trimmed.isEmpty) ? null : trimmed,
+      );
     } on MissingPluginException {
-      return null;
+      return (available: false, path: null);
     } on PlatformException {
-      return null;
+      return (available: false, path: null);
     }
   }
 }

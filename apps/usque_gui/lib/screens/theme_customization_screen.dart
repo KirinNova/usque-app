@@ -168,31 +168,34 @@ class _ThemeCustomizationScreenState extends State<ThemeCustomizationScreen> {
   Future<void> _pickBackgroundImage(ThemeStrings ts) async {
     final picked = await ThemeBackgroundPicker.pickImagePath();
     if (!mounted) return;
-    if (picked == null) {
+    if (!picked.available) {
       _showSnack(ts.customBgUnavailable);
       return;
     }
-    await _applyBackgroundWithCrop(ts, picked);
+    if (picked.path == null) return;
+    await _applyBackgroundWithCrop(ts, picked.path!);
   }
 
   Future<void> _pickHomeCardImage(ThemeStrings ts) async {
     final picked = await ThemeBackgroundPicker.pickImagePath();
     if (!mounted) return;
-    if (picked == null) {
+    if (!picked.available) {
       _showSnack(ts.customBgUnavailable);
       return;
     }
-    await _applyHomeCardWithCrop(ts, picked);
+    if (picked.path == null) return;
+    await _applyHomeCardWithCrop(ts, picked.path!);
   }
 
   Future<void> _pickCustomIconImage(ThemeStrings ts) async {
     final picked = await ThemeBackgroundPicker.pickImagePath();
     if (!mounted) return;
-    if (picked == null) {
+    if (!picked.available) {
       _showSnack(ts.customBgUnavailable);
       return;
     }
-    await _applyCustomIconWithCrop(ts, picked);
+    if (picked.path == null) return;
+    await _applyCustomIconWithCrop(ts, picked.path!);
   }
 
   Future<String?> _showImagePathDialog(
