@@ -332,6 +332,9 @@ jobs:
             repos.maven {
               name = "GoogleMavenCentralMirror"
               url = mirrorUrl
+              content {
+                excludeModuleByRegex(".*", ".*\\.gradle\\.plugin")
+              }
             }
             rewriteMavenCentral(repos)
           }
