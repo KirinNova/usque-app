@@ -79,6 +79,92 @@ class _ThemeCustomizationScreenState extends State<ThemeCustomizationScreen> {
     }
   }
 
+  Future<ThemeImageCropResult?> _openCropper(
+    ThemeStrings ts, {
+    required String imagePath,
+    required ThemeCropRatio initialRatio,
+  }) {
+    return showThemeImageCropDialog(
+      context,
+      imagePath: imagePath,
+      initialRatio: initialRatio,
+      title: ts.cropDialogTitle,
+      hint: ts.cropDialogHint,
+      screenRatioLabel: ts.cropRatioScreen,
+      useOriginalLabel: ts.cropUseOriginal,
+      rotateLabel: ts.cropRotateLabel,
+      zoomLabel: ts.cropZoomLabel,
+      resetLabel: ts.cropResetLabel,
+      cancelLabel: ts.cancel,
+      applyLabel: ts.cropDone,
+    );
+  }
+
+  Future<void> _applyBackgroundWithCrop(
+    ThemeStrings ts,
+    String imagePath,
+  ) async {
+    final crop = await _openCropper(
+      ts,
+      imagePath: imagePath,
+      initialRatio: ThemeCropRatio.screen,
+    );
+    if (crop == null || !mounted) return;
+    final current = controller.themeCustomization;
+    await controller.setThemeCustomization(
+      current.copyWith(
+        backgroundImagePath: imagePath,
+        backgroundCropX: crop.cropX,
+        backgroundCropY: crop.cropY,
+        backgroundCropScale: crop.cropScale,
+        backgroundQuarterTurns: crop.quarterTurns,
+        cardOpacity: current.cardOpacity > 0.95 ? 0.85 : current.cardOpacity,
+      ),
+    );
+    _showSnack(ts.customBgApplied);
+  }
+
+  Future<void> _applyHomeCardWithCrop(ThemeStrings ts, String imagePath) async {
+    final crop = await _openCropper(
+      ts,
+      imagePath: imagePath,
+      initialRatio: ThemeCropRatio.landscape16x9,
+    );
+    if (crop == null || !mounted) return;
+    await controller.setThemeCustomization(
+      controller.themeCustomization.copyWith(
+        homeCardImagePath: imagePath,
+        homeCardCropX: crop.cropX,
+        homeCardCropY: crop.cropY,
+        homeCardCropScale: crop.cropScale,
+        homeCardQuarterTurns: crop.quarterTurns,
+      ),
+    );
+    _showSnack(ts.customBgApplied);
+  }
+
+  Future<void> _applyCustomIconWithCrop(
+    ThemeStrings ts,
+    String imagePath,
+  ) async {
+    final crop = await _openCropper(
+      ts,
+      imagePath: imagePath,
+      initialRatio: ThemeCropRatio.square,
+    );
+    if (crop == null || !mounted) return;
+    await controller.setThemeCustomization(
+      controller.themeCustomization.copyWith(
+        customIconImagePath: imagePath,
+        customIconCropX: crop.cropX,
+        customIconCropY: crop.cropY,
+        customIconCropScale: crop.cropScale,
+        customIconQuarterTurns: crop.quarterTurns,
+      ),
+    );
+    _showSnack(ts.customIconApplied);
+  }
+
   Future<void> _pickBackgroundImage(ThemeStrings ts) async {
     final picked = await ThemeBackgroundPicker.pickImagePath();
     if (!mounted) return;
@@ -86,59 +172,7 @@ class _ThemeCustomizationScreenState extends State<ThemeCustomizationScreen> {
       _showSnack(ts.customBgUnavailable);
       return;
     }
-    final crop = await showThemeImageCropDialog(
-      context,
-      imagePath: picked,
-      aspectRatio: 9 / 16,
-      title: ts.cropDialogTitle,
-      hint: ts.cropDialogHint,
-      zoomLabel: ts.cropZoomLabel,
-      resetLabel: ts.cropResetLabel,
-      cancelLabel: ts.cancel,
-      applyLabel: ts.apply,
-    );
-    if (!mounted) return;
-    final current = controller.themeCustomization;
-    await controller.setThemeCustomization(
-      current.copyWith(
-        backgroundImagePath: picked,
-        backgroundCropX: crop?.cropX ?? 0.0,
-        backgroundCropY: crop?.cropY ?? 0.0,
-        backgroundCropScale: crop?.cropScale ?? 1.0,
-        cardOpacity: current.cardOpacity > 0.95 ? 0.85 : current.cardOpacity,
-      ),
-    );
-    _showSnack(ts.customBgApplied);
-  }
-
-  Future<void> _cropBackgroundImage(
-    ThemeStrings ts,
-    ThemeCustomization custom,
-  ) async {
-    if (!custom.hasBackgroundImage) return;
-    final crop = await showThemeImageCropDialog(
-      context,
-      imagePath: custom.backgroundImagePath,
-      aspectRatio: 9 / 16,
-      title: ts.cropDialogTitle,
-      hint: ts.cropDialogHint,
-      zoomLabel: ts.cropZoomLabel,
-      resetLabel: ts.cropResetLabel,
-      cancelLabel: ts.cancel,
-      applyLabel: ts.apply,
-      initialCropX: custom.backgroundCropX,
-      initialCropY: custom.backgroundCropY,
-      initialCropScale: custom.backgroundCropScale,
-    );
-    if (crop == null || !mounted) return;
-    await controller.setThemeCustomization(
-      custom.copyWith(
-        backgroundCropX: crop.cropX,
-        backgroundCropY: crop.cropY,
-        backgroundCropScale: crop.cropScale,
-      ),
-    );
-    _showSnack(ts.customBgApplied);
+    await _applyBackgroundWithCrop(ts, picked);
   }
 
   Future<void> _pickHomeCardImage(ThemeStrings ts) async {
@@ -148,70 +182,29 @@ class _ThemeCustomizationScreenState extends State<ThemeCustomizationScreen> {
       _showSnack(ts.customBgUnavailable);
       return;
     }
-    final crop = await showThemeImageCropDialog(
-      context,
-      imagePath: picked,
-      aspectRatio: 16 / 9,
-      title: ts.cropDialogTitle,
-      hint: ts.cropDialogHint,
-      zoomLabel: ts.cropZoomLabel,
-      resetLabel: ts.cropResetLabel,
-      cancelLabel: ts.cancel,
-      applyLabel: ts.apply,
-    );
+    await _applyHomeCardWithCrop(ts, picked);
+  }
+
+  Future<void> _pickCustomIconImage(ThemeStrings ts) async {
+    final picked = await ThemeBackgroundPicker.pickImagePath();
     if (!mounted) return;
-    await controller.setThemeCustomization(
-      controller.themeCustomization.copyWith(
-        homeCardImagePath: picked,
-        homeCardCropX: crop?.cropX ?? 0.0,
-        homeCardCropY: crop?.cropY ?? 0.0,
-        homeCardCropScale: crop?.cropScale ?? 1.0,
-      ),
-    );
-    _showSnack(ts.customBgApplied);
+    if (picked == null) {
+      _showSnack(ts.customBgUnavailable);
+      return;
+    }
+    await _applyCustomIconWithCrop(ts, picked);
   }
 
-  Future<void> _cropHomeCardImage(
-    ThemeStrings ts,
-    ThemeCustomization custom,
-  ) async {
-    if (!custom.hasHomeCardImage) return;
-    final crop = await showThemeImageCropDialog(
-      context,
-      imagePath: custom.homeCardImagePath,
-      aspectRatio: 16 / 9,
-      title: ts.cropDialogTitle,
-      hint: ts.cropDialogHint,
-      zoomLabel: ts.cropZoomLabel,
-      resetLabel: ts.cropResetLabel,
-      cancelLabel: ts.cancel,
-      applyLabel: ts.apply,
-      initialCropX: custom.homeCardCropX,
-      initialCropY: custom.homeCardCropY,
-      initialCropScale: custom.homeCardCropScale,
-    );
-    if (crop == null || !mounted) return;
-    await controller.setThemeCustomization(
-      custom.copyWith(
-        homeCardCropX: crop.cropX,
-        homeCardCropY: crop.cropY,
-        homeCardCropScale: crop.cropScale,
-      ),
-    );
-    _showSnack(ts.customBgApplied);
-  }
-
-  Future<void> _openHomeCardPathDialog(
-    ThemeStrings ts,
-    ThemeCustomization custom,
-  ) async {
-    final textController = TextEditingController(
-      text: custom.homeCardImagePath,
-    );
+  Future<String?> _showImagePathDialog(
+    ThemeStrings ts, {
+    required String title,
+    required String initialPath,
+  }) async {
+    final textController = TextEditingController(text: initialPath);
     final applied = await showDialog<String>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        title: Text(ts.homeCardBgTitle),
+        title: Text(title),
         content: tvTextField(
           controller: textController,
           autofocus: true,
@@ -234,57 +227,67 @@ class _ThemeCustomizationScreenState extends State<ThemeCustomizationScreen> {
       ),
     );
     textController.dispose();
-    if (applied == null || !mounted) return;
-    await controller.setThemeCustomization(
-      custom.copyWith(
-        homeCardImagePath: applied,
-        clearHomeCardImage: applied.isEmpty,
-      ),
-    );
-    _showSnack(applied.isEmpty ? ts.customBgCleared : ts.customBgApplied);
+    return applied;
   }
 
   Future<void> _openBackgroundPathDialog(
     ThemeStrings ts,
     ThemeCustomization custom,
   ) async {
-    final textController = TextEditingController(
-      text: custom.backgroundImagePath,
+    final applied = await _showImagePathDialog(
+      ts,
+      title: ts.customBgPathDialogTitle,
+      initialPath: custom.backgroundImagePath,
     );
-    final applied = await showDialog<String>(
-      context: context,
-      builder: (dialogContext) => AlertDialog(
-        title: Text(ts.customBgPathDialogTitle),
-        content: tvTextField(
-          controller: textController,
-          autofocus: true,
-          decoration: InputDecoration(
-            hintText: ts.customBgPathHint,
-            prefixIcon: const Icon(LucideIcons.image, size: 18),
-          ),
-        ),
-        actions: <Widget>[
-          TextButton(
-            onPressed: () => Navigator.of(dialogContext).pop(),
-            child: Text(ts.cancel),
-          ),
-          FilledButton(
-            onPressed: () =>
-                Navigator.of(dialogContext).pop(textController.text.trim()),
-            child: Text(ts.apply),
-          ),
-        ],
-      ),
-    );
-    textController.dispose();
     if (applied == null || !mounted) return;
-    await controller.setThemeCustomization(
-      custom.copyWith(
-        backgroundImagePath: applied,
-        clearBackgroundImage: applied.isEmpty,
-      ),
+    if (applied.isEmpty) {
+      await controller.setThemeCustomization(
+        custom.copyWith(clearBackgroundImage: true),
+      );
+      _showSnack(ts.customBgCleared);
+      return;
+    }
+    await _applyBackgroundWithCrop(ts, applied);
+  }
+
+  Future<void> _openHomeCardPathDialog(
+    ThemeStrings ts,
+    ThemeCustomization custom,
+  ) async {
+    final applied = await _showImagePathDialog(
+      ts,
+      title: ts.homeCardBgTitle,
+      initialPath: custom.homeCardImagePath,
     );
-    _showSnack(applied.isEmpty ? ts.customBgCleared : ts.customBgApplied);
+    if (applied == null || !mounted) return;
+    if (applied.isEmpty) {
+      await controller.setThemeCustomization(
+        custom.copyWith(clearHomeCardImage: true),
+      );
+      _showSnack(ts.customBgCleared);
+      return;
+    }
+    await _applyHomeCardWithCrop(ts, applied);
+  }
+
+  Future<void> _openCustomIconPathDialog(
+    ThemeStrings ts,
+    ThemeCustomization custom,
+  ) async {
+    final applied = await _showImagePathDialog(
+      ts,
+      title: ts.customIconTitle,
+      initialPath: custom.customIconImagePath,
+    );
+    if (applied == null || !mounted) return;
+    if (applied.isEmpty) {
+      await controller.setThemeCustomization(
+        custom.copyWith(clearCustomIconImage: true),
+      );
+      _showSnack(ts.customIconCleared);
+      return;
+    }
+    await _applyCustomIconWithCrop(ts, applied);
   }
 
   Future<void> _openCustomColorDialog(
@@ -861,14 +864,6 @@ class _ThemeCustomizationScreenState extends State<ThemeCustomizationScreen> {
                   ),
                   if (hasBg)
                     OutlinedButton.icon(
-                      key: const ValueKey('theme-crop-bg-button'),
-                      onPressed: () =>
-                          unawaited(_cropBackgroundImage(ts, custom)),
-                      icon: const Icon(LucideIcons.crop, size: 17),
-                      label: Text(ts.cropImageButton),
-                    ),
-                  if (hasBg)
-                    OutlinedButton.icon(
                       key: const ValueKey('theme-clear-bg-button'),
                       onPressed: () {
                         _update(custom.copyWith(clearBackgroundImage: true));
@@ -1072,16 +1067,75 @@ class _ThemeCustomizationScreenState extends State<ThemeCustomizationScreen> {
                   ),
                   if (custom.hasHomeCardImage)
                     OutlinedButton.icon(
-                      onPressed: () =>
-                          unawaited(_cropHomeCardImage(ts, custom)),
-                      icon: const Icon(LucideIcons.crop, size: 17),
-                      label: Text(ts.cropImageButton),
-                    ),
-                  if (custom.hasHomeCardImage)
-                    OutlinedButton.icon(
                       onPressed: () {
                         _update(custom.copyWith(clearHomeCardImage: true));
                         _showSnack(ts.customBgCleared);
+                      },
+                      icon: const Icon(LucideIcons.trash2, size: 17),
+                      label: Text(ts.customBgClearButton),
+                    ),
+                ],
+              ),
+            ],
+          ),
+        ),
+        Padding(
+          padding: const EdgeInsets.all(16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: <Widget>[
+              Row(
+                children: <Widget>[
+                  _BackgroundThumbnail(path: custom.customIconImagePath),
+                  const SizedBox(width: 14),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: <Widget>[
+                        Text(
+                          ts.customIconTitle,
+                          style: Theme.of(context).textTheme.titleSmall,
+                        ),
+                        const SizedBox(height: 4),
+                        Text(
+                          custom.hasCustomIcon
+                              ? _basename(custom.customIconImagePath)
+                              : ts.customIconNotSet,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: Theme.of(context).textTheme.bodySmall
+                              ?.copyWith(
+                                color: Theme.of(
+                                  context,
+                                ).colorScheme.onSurfaceVariant,
+                              ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 12),
+              Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children: <Widget>[
+                  FilledButton.icon(
+                    onPressed: () => unawaited(_pickCustomIconImage(ts)),
+                    icon: const Icon(LucideIcons.imagePlus, size: 17),
+                    label: Text(ts.customBgPickButton),
+                  ),
+                  OutlinedButton.icon(
+                    onPressed: () =>
+                        unawaited(_openCustomIconPathDialog(ts, custom)),
+                    icon: const Icon(LucideIcons.folderOpen, size: 17),
+                    label: Text(ts.customBgPathButton),
+                  ),
+                  if (custom.hasCustomIcon)
+                    OutlinedButton.icon(
+                      onPressed: () {
+                        _update(custom.copyWith(clearCustomIconImage: true));
+                        _showSnack(ts.customIconCleared);
                       },
                       icon: const Icon(LucideIcons.trash2, size: 17),
                       label: Text(ts.customBgClearButton),
@@ -1372,6 +1426,7 @@ class _MiniPhonePreview extends StatelessWidget {
               cropX: custom.backgroundCropX,
               cropY: custom.backgroundCropY,
               cropScale: custom.backgroundCropScale,
+              quarterTurns: custom.backgroundQuarterTurns,
               blur: custom.backgroundBlur,
               maxBlurSigma: 12.0,
               dim: custom.backgroundDim,
@@ -1423,6 +1478,7 @@ class _MiniPhonePreview extends StatelessWidget {
                               cropX: custom.homeCardCropX,
                               cropY: custom.homeCardCropY,
                               cropScale: custom.homeCardCropScale,
+                              quarterTurns: custom.homeCardQuarterTurns,
                               dim: 0.25,
                             ),
                           ),

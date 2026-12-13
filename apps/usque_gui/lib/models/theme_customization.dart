@@ -86,12 +86,19 @@ class ThemeCustomization {
     this.backgroundCropX = 0.0,
     this.backgroundCropY = 0.0,
     this.backgroundCropScale = 1.0,
+    this.backgroundQuarterTurns = 0,
     this.backgroundBlur = 0.0,
     this.backgroundDim = 0.25,
     this.homeCardImagePath = '',
     this.homeCardCropX = 0.0,
     this.homeCardCropY = 0.0,
     this.homeCardCropScale = 1.0,
+    this.homeCardQuarterTurns = 0,
+    this.customIconImagePath = '',
+    this.customIconCropX = 0.0,
+    this.customIconCropY = 0.0,
+    this.customIconCropScale = 1.0,
+    this.customIconQuarterTurns = 0,
     this.floatingBottomBar = false,
     this.floatingBottomBarBlur = true,
     this.navigationBadge = true,
@@ -131,6 +138,9 @@ class ThemeCustomization {
   /// Zoom scale (1.0 to 3.0) for the global background image.
   final double backgroundCropScale;
 
+  /// Clockwise 90-degree rotations (0..3) for the global background image.
+  final int backgroundQuarterTurns;
+
   /// Blur strength for the custom background image (0.0 to 1.0).
   final double backgroundBlur;
 
@@ -148,6 +158,24 @@ class ThemeCustomization {
 
   /// Zoom scale (1.0 to 3.0) for the Home card background.
   final double homeCardCropScale;
+
+  /// Clockwise 90-degree rotations (0..3) for the Home card background.
+  final int homeCardQuarterTurns;
+
+  /// Local file path to a custom app/brand icon image, or empty.
+  final String customIconImagePath;
+
+  /// Horizontal crop alignment (-1.0 to 1.0) for the custom icon image.
+  final double customIconCropX;
+
+  /// Vertical crop alignment (-1.0 to 1.0) for the custom icon image.
+  final double customIconCropY;
+
+  /// Zoom scale (1.0 to 3.0) for the custom icon image.
+  final double customIconCropScale;
+
+  /// Clockwise 90-degree rotations (0..3) for the custom icon image.
+  final int customIconQuarterTurns;
 
   /// Enables the SukiSU-Nova floating capsule bottom navigation bar.
   final bool floatingBottomBar;
@@ -176,12 +204,15 @@ class ThemeCustomization {
 
   bool get hasHomeCardImage => homeCardImagePath.trim().isNotEmpty;
 
+  bool get hasCustomIcon => customIconImagePath.trim().isNotEmpty;
+
   bool get usesCustomPalette =>
       seedColorArgb != null ||
       amoledDark ||
       cardOpacity < 0.999 ||
       hasBackgroundImage ||
       hasHomeCardImage ||
+      hasCustomIcon ||
       borderlessCards;
 
   ThemeCustomization copyWith({
@@ -198,6 +229,7 @@ class ThemeCustomization {
     double? backgroundCropX,
     double? backgroundCropY,
     double? backgroundCropScale,
+    int? backgroundQuarterTurns,
     double? backgroundBlur,
     double? backgroundDim,
     String? homeCardImagePath,
@@ -205,6 +237,13 @@ class ThemeCustomization {
     double? homeCardCropX,
     double? homeCardCropY,
     double? homeCardCropScale,
+    int? homeCardQuarterTurns,
+    String? customIconImagePath,
+    bool clearCustomIconImage = false,
+    double? customIconCropX,
+    double? customIconCropY,
+    double? customIconCropScale,
+    int? customIconQuarterTurns,
     bool? floatingBottomBar,
     bool? floatingBottomBarBlur,
     bool? navigationBadge,
@@ -242,6 +281,11 @@ class ThemeCustomization {
           : (backgroundCropScale ?? this.backgroundCropScale)
                 .clamp(1.0, 3.0)
                 .toDouble(),
+      backgroundQuarterTurns: clearBackgroundImage
+          ? 0
+          : (((backgroundQuarterTurns ?? this.backgroundQuarterTurns) % 4) +
+                    4) %
+                4,
       backgroundBlur: (backgroundBlur ?? this.backgroundBlur)
           .clamp(0.0, 1.0)
           .toDouble(),
@@ -262,6 +306,32 @@ class ThemeCustomization {
           : (homeCardCropScale ?? this.homeCardCropScale)
                 .clamp(1.0, 3.0)
                 .toDouble(),
+      homeCardQuarterTurns: clearHomeCardImage
+          ? 0
+          : (((homeCardQuarterTurns ?? this.homeCardQuarterTurns) % 4) + 4) % 4,
+      customIconImagePath: clearCustomIconImage
+          ? ''
+          : (customIconImagePath ?? this.customIconImagePath),
+      customIconCropX: clearCustomIconImage
+          ? 0.0
+          : (customIconCropX ?? this.customIconCropX)
+                .clamp(-1.0, 1.0)
+                .toDouble(),
+      customIconCropY: clearCustomIconImage
+          ? 0.0
+          : (customIconCropY ?? this.customIconCropY)
+                .clamp(-1.0, 1.0)
+                .toDouble(),
+      customIconCropScale: clearCustomIconImage
+          ? 1.0
+          : (customIconCropScale ?? this.customIconCropScale)
+                .clamp(1.0, 3.0)
+                .toDouble(),
+      customIconQuarterTurns: clearCustomIconImage
+          ? 0
+          : (((customIconQuarterTurns ?? this.customIconQuarterTurns) % 4) +
+                    4) %
+                4,
       floatingBottomBar: floatingBottomBar ?? this.floatingBottomBar,
       floatingBottomBarBlur:
           floatingBottomBarBlur ?? this.floatingBottomBarBlur,
@@ -288,12 +358,21 @@ class ThemeCustomization {
     'background_crop_scale': double.parse(
       backgroundCropScale.toStringAsFixed(2),
     ),
+    'background_quarter_turns': backgroundQuarterTurns,
     'background_blur': double.parse(backgroundBlur.toStringAsFixed(2)),
     'background_dim': double.parse(backgroundDim.toStringAsFixed(2)),
     'home_card_image_path': homeCardImagePath,
     'home_card_crop_x': double.parse(homeCardCropX.toStringAsFixed(3)),
     'home_card_crop_y': double.parse(homeCardCropY.toStringAsFixed(3)),
     'home_card_crop_scale': double.parse(homeCardCropScale.toStringAsFixed(2)),
+    'home_card_quarter_turns': homeCardQuarterTurns,
+    'custom_icon_image_path': customIconImagePath,
+    'custom_icon_crop_x': double.parse(customIconCropX.toStringAsFixed(3)),
+    'custom_icon_crop_y': double.parse(customIconCropY.toStringAsFixed(3)),
+    'custom_icon_crop_scale': double.parse(
+      customIconCropScale.toStringAsFixed(2),
+    ),
+    'custom_icon_quarter_turns': customIconQuarterTurns,
     'floating_bottom_bar': floatingBottomBar,
     'floating_bottom_bar_blur': floatingBottomBarBlur,
     'navigation_badge': navigationBadge,
@@ -326,6 +405,12 @@ class ThemeCustomization {
     final rawTitle = json['custom_home_title'];
     final rawBgPath = json['background_image_path'];
     final rawHomeCardPath = json['home_card_image_path'];
+    final rawCustomIconPath = json['custom_icon_image_path'];
+    int turnsField(String key) {
+      final v = json[key];
+      return v is int ? ((v % 4) + 4) % 4 : 0;
+    }
+
     return ThemeCustomization(
       amoledDark: json['amoled_dark'] == true,
       seedColorArgb: seed,
@@ -346,6 +431,7 @@ class ThemeCustomization {
         1.0,
         3.0,
       ),
+      backgroundQuarterTurns: turnsField('background_quarter_turns'),
       backgroundBlur: _numField(json, 'background_blur', 0.0, 0.0, 1.0),
       backgroundDim: _numField(json, 'background_dim', 0.25, -0.8, 0.8),
       homeCardImagePath: rawHomeCardPath is String
@@ -354,6 +440,20 @@ class ThemeCustomization {
       homeCardCropX: _numField(json, 'home_card_crop_x', 0.0, -1.0, 1.0),
       homeCardCropY: _numField(json, 'home_card_crop_y', 0.0, -1.0, 1.0),
       homeCardCropScale: _numField(json, 'home_card_crop_scale', 1.0, 1.0, 3.0),
+      homeCardQuarterTurns: turnsField('home_card_quarter_turns'),
+      customIconImagePath: rawCustomIconPath is String
+          ? rawCustomIconPath.trim()
+          : '',
+      customIconCropX: _numField(json, 'custom_icon_crop_x', 0.0, -1.0, 1.0),
+      customIconCropY: _numField(json, 'custom_icon_crop_y', 0.0, -1.0, 1.0),
+      customIconCropScale: _numField(
+        json,
+        'custom_icon_crop_scale',
+        1.0,
+        1.0,
+        3.0,
+      ),
+      customIconQuarterTurns: turnsField('custom_icon_quarter_turns'),
       floatingBottomBar: json['floating_bottom_bar'] == true,
       floatingBottomBarBlur: json['floating_bottom_bar_blur'] != false,
       navigationBadge: json['navigation_badge'] != false,
@@ -416,12 +516,19 @@ class ThemeCustomization {
         (other.backgroundCropX - backgroundCropX).abs() < 0.001 &&
         (other.backgroundCropY - backgroundCropY).abs() < 0.001 &&
         (other.backgroundCropScale - backgroundCropScale).abs() < 0.001 &&
+        other.backgroundQuarterTurns == backgroundQuarterTurns &&
         (other.backgroundBlur - backgroundBlur).abs() < 0.001 &&
         (other.backgroundDim - backgroundDim).abs() < 0.001 &&
         other.homeCardImagePath == homeCardImagePath &&
         (other.homeCardCropX - homeCardCropX).abs() < 0.001 &&
         (other.homeCardCropY - homeCardCropY).abs() < 0.001 &&
         (other.homeCardCropScale - homeCardCropScale).abs() < 0.001 &&
+        other.homeCardQuarterTurns == homeCardQuarterTurns &&
+        other.customIconImagePath == customIconImagePath &&
+        (other.customIconCropX - customIconCropX).abs() < 0.001 &&
+        (other.customIconCropY - customIconCropY).abs() < 0.001 &&
+        (other.customIconCropScale - customIconCropScale).abs() < 0.001 &&
+        other.customIconQuarterTurns == customIconQuarterTurns &&
         other.floatingBottomBar == floatingBottomBar &&
         other.floatingBottomBarBlur == floatingBottomBarBlur &&
         other.navigationBadge == navigationBadge &&
@@ -443,12 +550,19 @@ class ThemeCustomization {
     (backgroundCropX * 1000).round(),
     (backgroundCropY * 1000).round(),
     (backgroundCropScale * 100).round(),
+    backgroundQuarterTurns,
     (backgroundBlur * 100).round(),
     (backgroundDim * 100).round(),
     homeCardImagePath,
     (homeCardCropX * 1000).round(),
     (homeCardCropY * 1000).round(),
     (homeCardCropScale * 100).round(),
+    homeCardQuarterTurns,
+    customIconImagePath,
+    (customIconCropX * 1000).round(),
+    (customIconCropY * 1000).round(),
+    (customIconCropScale * 100).round(),
+    customIconQuarterTurns,
     floatingBottomBar,
     floatingBottomBarBlur,
     navigationBadge,

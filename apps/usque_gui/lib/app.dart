@@ -214,6 +214,7 @@ class _UsqueBootstrapState extends State<UsqueBootstrap>
                           cropX: customization.backgroundCropX,
                           cropY: customization.backgroundCropY,
                           cropScale: customization.backgroundCropScale,
+                          quarterTurns: customization.backgroundQuarterTurns,
                           blur: customization.backgroundBlur,
                           dim: customization.backgroundDim,
                         ),

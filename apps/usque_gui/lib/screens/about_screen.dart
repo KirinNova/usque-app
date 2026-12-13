@@ -54,6 +54,7 @@ class AboutScreen extends StatelessWidget {
                       cropX: custom.homeCardCropX,
                       cropY: custom.homeCardCropY,
                       cropScale: custom.homeCardCropScale,
+                      quarterTurns: custom.homeCardQuarterTurns,
                       dim: 0.35,
                     ),
                   ),
@@ -79,8 +80,17 @@ class AboutScreen extends StatelessWidget {
                           color: Colors.white,
                           borderRadius: BorderRadius.circular(20),
                         ),
+                        clipBehavior: Clip.antiAlias,
                         alignment: Alignment.center,
-                        child: const UsqueLogo(size: 50),
+                        child: custom.hasCustomIcon
+                            ? CroppedThemeImage(
+                                path: custom.customIconImagePath,
+                                cropX: custom.customIconCropX,
+                                cropY: custom.customIconCropY,
+                                cropScale: custom.customIconCropScale,
+                                quarterTurns: custom.customIconQuarterTurns,
+                              )
+                            : const UsqueLogo(size: 50),
                       ),
                       const SizedBox(height: 24),
                       Text(
@@ -170,7 +180,13 @@ class AboutScreen extends StatelessWidget {
                   strings.get('technical_details'),
                   style: theme.textTheme.titleMedium,
                 ),
+                expandedCrossAxisAlignment: CrossAxisAlignment.stretch,
                 children: <Widget>[
+                  const SelectableText(
+                    'IPC API: usque.v1',
+                    key: PageStorageKey<String>('app-ipc-api'),
+                  ),
+                  const SizedBox(height: 10),
                   ReadoutRow(
                     label: strings.get('about_engine_label'),
                     value: Text(

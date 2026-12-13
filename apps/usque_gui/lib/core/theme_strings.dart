@@ -130,16 +130,28 @@ class ThemeStrings {
   String get customBgPickButton => _pick('Choose image', '选择图片', '選擇圖片');
   String get customBgPathButton => _pick('Set path', '输入路径', '輸入路徑');
   String get customBgClearButton => _pick('Remove', '清除背景', '清除背景');
-  String get cropImageButton => _pick('Crop', '裁切构图', '裁切構圖');
-  String get cropDialogTitle =>
-      _pick('Crop & frame image', '裁切与调整构图', '裁切與調整構圖');
+  String get cropDialogTitle => _pick('Crop image', '裁切图片', '裁切圖片');
   String get cropDialogHint => _pick(
-    'Drag or pinch to frame, or use the zoom slider below',
-    '拖动或双指缩放调整画面，也可滑动下方滑块精确缩放',
-    '拖曳或雙指縮放調整畫面，也可滑動下方滑桿精確縮放',
+    'Drag or pinch to frame; pick a ratio template below',
+    '拖动或双指缩放调整画面，下方可切换裁切比例模板',
+    '拖曳或雙指縮放調整畫面，下方可切換裁切比例範本',
   );
+  String get cropRatioScreen => _pick('Screen', '屏幕比例', '螢幕比例');
+  String get cropUseOriginal => _pick('Use original', '使用原图', '使用原圖');
+  String get cropRotateLabel => _pick('Rotate 90°', '旋转 90°', '旋轉 90°');
+  String get cropDone => _pick('Done', '完成', '完成');
   String get cropZoomLabel => _pick('Zoom', '缩放', '縮放');
   String get cropResetLabel => _pick('Reset', '重置', '重設');
+  String get customIconTitle => _pick('Custom icon image', '自定义图标图片', '自訂圖示圖片');
+  String get customIconNotSet => _pick(
+    'Not set · Using default AetherLink icon',
+    '未设置 · 当前使用默认应用图标',
+    '未設定 · 目前使用預設應用圖示',
+  );
+  String get customIconApplied =>
+      _pick('Custom icon updated', '自定义图标已生效', '自訂圖示已生效');
+  String get customIconCleared =>
+      _pick('Custom icon removed', '已恢复默认图标', '已恢復預設圖示');
   String get homeCardBgTitle =>
       _pick('Card background image', '卡片背景图片', '卡片背景圖片');
   String get homeCardBgNotSet => _pick(
