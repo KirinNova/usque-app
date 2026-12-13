@@ -2961,11 +2961,8 @@ async fn run_transport_supervisor(
                     // handshake that this network has already rejected. Later
                     // attempts fall back to the configured policy so a genuinely
                     // better carrier is not locked out for the whole session.
-                    let reconnect_profile = sticky_reconnect_profile(
-                        profile,
-                        active_transport,
-                        attempt <= 1,
-                    );
+                    let reconnect_profile =
+                        sticky_reconnect_profile(&profile, active_transport, attempt <= 1);
                     match reconnect_schedule
                         .connect(
                             connect_while_dropping_packets(

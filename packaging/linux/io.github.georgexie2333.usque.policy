@@ -3,7 +3,7 @@
 <policyconfig>
   <vendor>Usque contributors</vendor>
   <vendor_url>https://github.com/GeorgeXie2333/usque-app</vendor_url>
-  <action id="io.github.georgexie2333.usque.maintain">
+  <action id="io.github.kirinnova.aetherlink.maintain">
     <description>Install, update or remove the Usque background service</description>
     <message>Administrator authorization is required to maintain the Usque service</message>
     <defaults>

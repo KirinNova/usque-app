@@ -30,7 +30,9 @@ jobs:
   analyze:
     name: Analyze ${{ matrix.language }}
     needs: promotion
-    if: ${{ !cancelled() && needs.promotion.outputs.reused != 'true' && (github.event_name != 'pull_request' || !github.event.pull_request.draft) }}
+    # Code scanning needs GitHub Advanced Security on private repositories.
+    # Keep the workflow ready for a public fork instead of failing every run.
+    if: ${{ !cancelled() && !github.event.repository.private && needs.promotion.outputs.reused != 'true' && (github.event_name != 'pull_request' || !github.event.pull_request.draft) }}
     runs-on: ubuntu-24.04
     timeout-minutes: 90
     permissions:

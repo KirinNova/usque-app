@@ -563,9 +563,11 @@ const Map<String, String> kFrCatalog = <String, String>{
   'diag_check_tunnel_ipv6_egress': 'Sortie IPv6',
   'diag_check_protection_kill_switch': 'État du Kill Switch',
   'diag_check_protection_dns_path': 'Chemin DNS',
-  'diag_check_protection_route_ownership': 'Routes réseau gérées par AetherLink',
+  'diag_check_protection_route_ownership':
+      'Routes réseau gérées par AetherLink',
   'diag_check_protection_recovery_journal': 'Journal de récupération',
-  'diag_fail_ENGINE_UNAVAILABLE': 'Service de connexion AetherLink indisponible',
+  'diag_fail_ENGINE_UNAVAILABLE':
+      'Service de connexion AetherLink indisponible',
   'diag_fail_AGENT_UNREACHABLE':
       'Impossible de joindre le service réseau système d’AetherLink',
   'diag_fail_VPN_SERVICE_UNAVAILABLE': 'Service VPN indisponible',
@@ -606,7 +608,8 @@ const Map<String, String> kFrCatalog = <String, String>{
       'État du proxy système non concordant',
   'diag_fail_ROUTE_RESTORE_INCOMPLETE': 'Restauration des routes incomplète',
   'diag_fail_DNS_RESTORE_INCOMPLETE': 'Restauration DNS incomplète',
-  'diag_fail_SYSTEM_PROXY_STALE': 'État du proxy système d’AetherLink non nettoyé',
+  'diag_fail_SYSTEM_PROXY_STALE':
+      'État du proxy système d’AetherLink non nettoyé',
   'diag_fail_PLATFORM_RECOVERY_PENDING':
       'Paramètres réseau système pas encore restaurés',
   'diag_fail_PACKET_SEND_FAILED': 'Échec d’envoi de paquet',

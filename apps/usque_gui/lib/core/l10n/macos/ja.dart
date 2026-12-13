@@ -18,7 +18,8 @@ const kMacDesktopJa = <String, String>{
   "macos_service_status_failed": "サービスの状態を取得できませんでした。更新してもう一度お試しください。",
   "macos_service_relaunch_failed":
       "サービスをインストールしました。ネットワークの復元を確認してから、AetherLink を終了して再度開いてください。",
-  "macos_service_helper_missing": "サービスのインストーラを含むパッケージから AetherLink を再インストールしてください。",
+  "macos_service_helper_missing":
+      "サービスのインストーラを含むパッケージから AetherLink を再インストールしてください。",
   "macos_service_version": "バージョン",
   "macos_service_protected": "ネットワークの保護は継続中です。",
   "macos_service_recovery": "ネットワークの復元が完了していません。",
@@ -33,7 +34,8 @@ const kMacDesktopJa = <String, String>{
   "macos_service_restore": "ネットワークを復元",
   "macos_service_uninstall": "サービスをアンインストール",
   "macos_install_required": "AetherLink を「アプリケーション」にドラッグし、そこから開いて再試行してください。",
-  "macos_login_approval": "「システム設定」→「一般」→「ログイン項目」で AetherLink を許可してから再試行してください。",
+  "macos_login_approval":
+      "「システム設定」→「一般」→「ログイン項目」で AetherLink を許可してから再試行してください。",
   "macos_login_failed":
       "macOS がログイン項目を変更できませんでした。「システム設定」の「ログイン項目」を確認して再試行してください。",
   "macos_proxy_agent_required":

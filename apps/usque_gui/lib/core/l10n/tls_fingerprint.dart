@@ -37,7 +37,8 @@ const kTlsFingerprintCatalogs = <String, Map<String, String>>{
   'ja': {
     "masque_connections": "MASQUE 多重化接続数",
     "masque_connections_help": "1～{max}、既定値は 1。変更後に再接続します。",
-    "masque_connections_unsupported": "複数の MASQUE 接続を設定するには AetherLink を更新してください。",
+    "masque_connections_unsupported":
+        "複数の MASQUE 接続を設定するには AetherLink を更新してください。",
     'tls_fingerprint': 'TLS フィンガープリント',
     'tls_fingerprint_help': '次回の接続から HTTP/2、HTTP/3、L4 に適用されます。',
     'tls_fingerprint_unsupported':
@@ -46,7 +47,8 @@ const kTlsFingerprintCatalogs = <String, Map<String, String>>{
   'ko': {
     "masque_connections": "MASQUE 다중화 연결 수",
     "masque_connections_help": "1~{max}, 기본값 1. 변경하면 다시 연결합니다.",
-    "masque_connections_unsupported": "여러 MASQUE 연결을 설정하려면 AetherLink를 업데이트하세요.",
+    "masque_connections_unsupported":
+        "여러 MASQUE 연결을 설정하려면 AetherLink를 업데이트하세요.",
     'tls_fingerprint': 'TLS 지문',
     'tls_fingerprint_help': '다음 연결부터 HTTP/2, HTTP/3 및 L4에 적용됩니다.',
     'tls_fingerprint_unsupported':
@@ -136,7 +138,8 @@ const kTlsFingerprintCatalogs = <String, Map<String, String>>{
   'ar': {
     "masque_connections": "عدد اتصالات MASQUE متعددة الإرسال",
     "masque_connections_help": "1–{max}، الافتراضي 1. التغيير يعيد الاتصال.",
-    "masque_connections_unsupported": "حدّث AetherLink لضبط عدة اتصالات MASQUE.",
+    "masque_connections_unsupported":
+        "حدّث AetherLink لضبط عدة اتصالات MASQUE.",
     'tls_fingerprint': 'بصمة TLS',
     'tls_fingerprint_help': 'تُطبّق على HTTP/2 وHTTP/3 وL4 عند الاتصال التالي.',
     'tls_fingerprint_unsupported':

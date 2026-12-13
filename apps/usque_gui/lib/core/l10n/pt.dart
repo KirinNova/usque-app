@@ -246,7 +246,8 @@ const Map<String, String> kPtCatalog = <String, String>{
   'update_available': 'Uma versão mais recente está disponível:',
   'already_latest': 'Esta instalação já está atualizada.',
   'open_release': 'Abrir página da versão',
-  'update_startup_description': 'Verificar atualizações ao iniciar o AetherLink.',
+  'update_startup_description':
+      'Verificar atualizações ao iniciar o AetherLink.',
   'update_checking': 'Procurando uma atualização…',
   'update_downloading': 'Baixando a atualização…',
   'update_verifying': 'Verificando o pacote de atualização…',
@@ -375,7 +376,8 @@ const Map<String, String> kPtCatalog = <String, String>{
       'Desconecta e apaga permanentemente deste dispositivo todas as contas, dados de login WARP, configurações, caches e registros de diagnóstico.',
   'clear_all_data_confirm':
       'Não é possível desfazer. O AetherLink desconectará, apagará todas as contas e dados de login e voltará à configuração inicial.',
-  'clear_all_data_complete': 'Todos os dados locais do AetherLink foram limpos.',
+  'clear_all_data_complete':
+      'Todos os dados locais do AetherLink foram limpos.',
   'unofficial':
       'Cliente não oficial compatível com os serviços Cloudflare® WARP®. Não é afiliado, patrocinado nem endossado pela Cloudflare, Inc.',
   'trademark_attribution':
@@ -554,7 +556,8 @@ const Map<String, String> kPtCatalog = <String, String>{
   'diag_check_protection_route_ownership':
       'Rotas de rede gerenciadas pelo AetherLink',
   'diag_check_protection_recovery_journal': 'Diário de recuperação',
-  'diag_fail_ENGINE_UNAVAILABLE': 'Serviço de conexão do AetherLink indisponível',
+  'diag_fail_ENGINE_UNAVAILABLE':
+      'Serviço de conexão do AetherLink indisponível',
   'diag_fail_AGENT_UNREACHABLE':
       'Não foi possível contatar o serviço de rede do sistema do AetherLink',
   'diag_fail_VPN_SERVICE_UNAVAILABLE': 'Serviço VPN indisponível',

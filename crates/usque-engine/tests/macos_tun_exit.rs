@@ -23,7 +23,7 @@ use usque_platform::SecretRecord;
 use uuid::Uuid;
 
 const ENGINE: &str = "/Library/PrivilegedHelperTools/com.usque.agent/usque-engine";
-const SERVICE: &str = "io.github.georgexie2333.usque.identity";
+const SERVICE: &str = "io.github.kirinnova.aetherlink.identity";
 
 fn control(socket: &Path, payload: Payload) -> v1::ControlResponse {
     let mut stream = UnixStream::connect(socket).unwrap();

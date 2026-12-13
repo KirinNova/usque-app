@@ -29,7 +29,8 @@ const kMacDesktopTh = <String, String>{
   "macos_service_gated": "VPN ของระบบในรุ่นนี้กำลังรอผลการตรวจรับบนแพลตฟอร์ม",
   "macos_service_preflight": "เครือข่ายยังไม่ผ่านการตรวจสอบเบื้องต้น",
   "macos_service_failed": "การดำเนินการยังไม่เสร็จ คุณสามารถลองอีกครั้งได้",
-  "macos_service_restart": "เปิด AetherLink ใหม่เพื่อใช้การเปลี่ยนแปลงของบริการ",
+  "macos_service_restart":
+      "เปิด AetherLink ใหม่เพื่อใช้การเปลี่ยนแปลงของบริการ",
   "macos_service_disconnect": "ตัดการเชื่อมต่อก่อนดำเนินการกับบริการ",
   "macos_service_repair": "ซ่อมแซม / อัปเดต",
   "macos_service_install": "อนุญาตและติดตั้ง",

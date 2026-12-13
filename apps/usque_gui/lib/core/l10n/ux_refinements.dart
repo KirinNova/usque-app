@@ -110,7 +110,8 @@ const kUxRefinementCatalogs = <String, Map<String, String>>{
     'retry_disconnect': '切断を再試行',
     'disconnect_cleanup_failed': 'ネットワーク設定の復元を確認できませんでした。切断を再試行してください。',
     'hide_from_recents': "最近使ったアプリから非表示",
-    'hide_from_recents_help': "最近使ったアプリの一覧から AetherLink を非表示にします。アプリアイコンから再び開けます。",
+    'hide_from_recents_help':
+        "最近使ったアプリの一覧から AetherLink を非表示にします。アプリアイコンから再び開けます。",
     'hide_recents_failed': "最近使ったアプリの設定を確認できません。この機能を使う前に再試行してください。",
     'hide_recents_loading': "最近使ったアプリの設定を確認中…",
     'ks_standby': '接続時に有効',
@@ -135,7 +136,8 @@ const kUxRefinementCatalogs = <String, Map<String, String>>{
     'retry_disconnect': '연결 해제 다시 시도',
     'disconnect_cleanup_failed': '네트워크 설정이 복원되었는지 확인할 수 없습니다. 연결 해제를 다시 시도하세요.',
     'hide_from_recents': "최근 앱에서 숨기기",
-    'hide_from_recents_help': "최근 앱 목록에서 AetherLink를 숨깁니다. 앱 아이콘으로 다시 열 수 있습니다.",
+    'hide_from_recents_help':
+        "최근 앱 목록에서 AetherLink를 숨깁니다. 앱 아이콘으로 다시 열 수 있습니다.",
     'hide_recents_failed': "최근 앱 설정을 확인할 수 없습니다. 이 기능을 사용하기 전에 다시 시도하세요.",
     'hide_recents_loading': "최근 앱 설정 확인 중…",
     'ks_standby': '연결 시 활성화',

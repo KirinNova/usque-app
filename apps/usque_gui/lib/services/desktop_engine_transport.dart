@@ -11,7 +11,7 @@ import 'engine_client.dart';
 import 'gui_startup_observation.dart';
 
 const String _pipePrefix =
-    r'\\.\pipe\io.github.georgexie2333.usque.engine.v1-ui-';
+    r'\\.\pipe\io.github.kirinnova.aetherlink.engine.v1-ui-';
 const Duration _windowsEngineReadyTimeout = Duration(seconds: 30);
 const int _maximumStartupStderrBytes = 4096;
 
@@ -89,10 +89,10 @@ class DesktopEngineTransport {
        _fixedEndpoint = 'test-endpoint';
 
   static const MethodChannel _nativeTransport = MethodChannel(
-    'io.github.georgexie2333.usque/engine',
+    'io.github.kirinnova.aetherlink/engine',
   );
   static const EventChannel _nativeEvents = EventChannel(
-    'io.github.georgexie2333.usque/engine_events',
+    'io.github.kirinnova.aetherlink/engine_events',
   );
 
   final Future<Uint8List> Function(Uint8List request)? _testExchange;
@@ -219,7 +219,9 @@ class DesktopEngineTransport {
         .listen(
           (Object? value) {
             if (value is! Uint8List) {
-              debugPrint('AetherLink: ignored invalid engine event frame type.');
+              debugPrint(
+                'AetherLink: ignored invalid engine event frame type.',
+              );
               return;
             }
             if (!controller.isClosed) {
@@ -412,7 +414,10 @@ class DesktopEngineTransport {
   Future<void> relaunchMacosAppAfterCleanup() async {
     _throwIfDisposed();
     if (_relaunching) {
-      throw const EngineException('MACOS_AGENT_BUSY', 'AetherLink is restarting.');
+      throw const EngineException(
+        'MACOS_AGENT_BUSY',
+        'AetherLink is restarting.',
+      );
     }
     _relaunching = true;
     try {

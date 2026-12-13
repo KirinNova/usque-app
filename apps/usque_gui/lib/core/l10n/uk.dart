@@ -244,7 +244,8 @@ const Map<String, String> kUkCatalog = <String, String>{
   'update_available': 'Доступний новіший випуск:',
   'already_latest': 'Ця інсталяція вже актуальна.',
   'open_release': 'Відкрити сторінку випуску',
-  'update_startup_description': 'Перевіряти оновлення під час запуску AetherLink.',
+  'update_startup_description':
+      'Перевіряти оновлення під час запуску AetherLink.',
   'update_checking': 'Перевірка оновлень…',
   'update_downloading': 'Завантаження оновлення…',
   'update_verifying': 'Перевірка пакета оновлення…',
@@ -589,7 +590,8 @@ const Map<String, String> kUkCatalog = <String, String>{
       'Стан системного проксі не збігається',
   'diag_fail_ROUTE_RESTORE_INCOMPLETE': 'Відновлення маршрутів неповне',
   'diag_fail_DNS_RESTORE_INCOMPLETE': 'Відновлення DNS неповне',
-  'diag_fail_SYSTEM_PROXY_STALE': 'Стан системного проксі AetherLink не очищено',
+  'diag_fail_SYSTEM_PROXY_STALE':
+      'Стан системного проксі AetherLink не очищено',
   'diag_fail_PLATFORM_RECOVERY_PENDING':
       'Системні налаштування мережі ще не відновлено',
   'diag_fail_PACKET_SEND_FAILED': 'Збій надсилання пакета',

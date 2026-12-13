@@ -8,7 +8,7 @@ import 'package:usque/services/linux_preferences_store.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
-  const channel = MethodChannel('io.github.georgexie2333.usque/engine');
+  const channel = MethodChannel('io.github.kirinnova.aetherlink/engine');
   final messenger =
       TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
   tearDown(() => messenger.setMockMethodCallHandler(channel, null));

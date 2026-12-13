@@ -15,10 +15,10 @@ enum ProviderRole: String, CaseIterable {
 
 enum ProviderIdentity {
     #if SIGNED_POC
-    static let prefix = "io.github.georgexie2333.usque.poc"
+    static let prefix = "io.github.kirinnova.aetherlink.poc"
     static let signedPrototype = true
     #else
-    static let prefix = "io.github.georgexie2333.usque"
+    static let prefix = "io.github.kirinnova.aetherlink"
     static let signedPrototype = false
     #endif
     static let control = prefix + ".macos-control"

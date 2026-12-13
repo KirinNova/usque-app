@@ -184,7 +184,7 @@ Android 被动绑定已受理但始终未提供控制端点时，尚未发送的
 ## Linux desktop
 
 The production entry point is `lib/main.dart`; the Linux runner builds `usque`
-with the application ID `io.github.georgexie2333.usque`. It launches the real
+with the application ID `io.github.kirinnova.aetherlink`. It launches the real
 Engine through a private Unix socket and verifies the connected process UID and
 PID. Engine configuration, cache and state use XDG directories; credentials
 require an unlocked Secret Service keyring. The keyring error remains retryable.

@@ -1,7 +1,7 @@
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="assets/branding/usque-readme-banner-dark.png">
-    <img src="assets/branding/usque-readme-banner.png" alt="Usque — Unofficial client compatible with Cloudflare® WARP® services" width="100%">
+    <img src="assets/branding/usque-readme-banner.png" alt="AetherLink — Unofficial client compatible with Cloudflare® WARP® services" width="100%">
   </picture>
 </p>
 
@@ -27,6 +27,11 @@
   An unofficial client compatible with Cloudflare® WARP® services for Windows, macOS, Linux and Android / Android TV,<br>
   with a native Flutter interface and a Rust MASQUE engine.
 </p>
+
+> **AetherLink** is a personal fork of [usque-app](https://github.com/GeorgeXie2333/usque-app) (MIT):
+> the app is renamed to AetherLink, the Android package is `io.github.kirinnova.aetherlink`, and the
+> connection-stability defects found in a diagnostics capture are fixed (see
+> [STABILITY-FIXES.md](STABILITY-FIXES.md)). Everything else, and the project itself, is upstream's work.
 
 <p align="center">
   <a href="https://github.com/GeorgeXie2333/usque-app/releases/latest"><img alt="Download the latest release" src="https://img.shields.io/github/v/release/GeorgeXie2333/usque-app?style=for-the-badge&label=Download&color=C2500C"></a>

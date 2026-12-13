@@ -1,7 +1,7 @@
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="assets/branding/usque-readme-banner-dark.png">
-    <img src="assets/branding/usque-readme-banner.png" alt="Usque — 兼容 Cloudflare® WARP® 服务的非官方客户端" width="100%">
+    <img src="assets/branding/usque-readme-banner.png" alt="AetherLink — 兼容 Cloudflare® WARP® 服务的非官方客户端" width="100%">
   </picture>
 </p>
 
@@ -24,9 +24,14 @@
 </p>
 
 <p align="center">
-  兼容 Cloudflare® WARP® 服务的非官方客户端，支持 Windows、macOS、Linux 和 Android / Android TV，<br>
-  采用原生 Flutter 界面与 Rust MASQUE 引擎。
+  An unofficial client compatible with Cloudflare® WARP® services for Windows, macOS, Linux and Android / Android TV,<br>
+  with a native Flutter interface and a Rust MASQUE engine.
 </p>
+
+> **AetherLink** 是本仓库对 [usque-app](https://github.com/GeorgeXie2333/usque-app)（MIT）的个人分支：
+> 应用名改为 AetherLink，Android 包名改为 `io.github.kirinnova.aetherlink`，并修复了诊断日志里定位到的
+> 连接稳定性问题（见 [STABILITY-FIXES.md](STABILITY-FIXES.md)）。上游仍是本项目的来源与主要作者，
+> 除这些改动外的功能与架构都来自上游。
 
 <p align="center">
   <a href="https://github.com/GeorgeXie2333/usque-app/releases/latest"><img alt="下载最新版本" src="https://img.shields.io/github/v/release/GeorgeXie2333/usque-app?style=for-the-badge&label=Download&color=C2500C"></a>

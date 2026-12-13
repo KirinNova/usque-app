@@ -174,7 +174,7 @@ void main() {
   test(
     'Android permission adapter never issues a connection command',
     () async {
-      const channel = MethodChannel('io.github.georgexie2333.usque/engine');
+      const channel = MethodChannel('io.github.kirinnova.aetherlink/engine');
       final calls = <MethodCall>[];
       final messenger =
           TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;

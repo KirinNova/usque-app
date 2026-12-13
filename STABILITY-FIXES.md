@@ -71,3 +71,20 @@ pwsh -File tool/build_android_rust.ps1 -CargoAction clippy   # android cfg 代�
 - h3 返回 401 后是否仍能由 h2 连上（原来直接失败）；
 - 弱网重连是否更快；
 - `NATIVE_STOP_UNCONFIRMED` 是否显著减少。
+
+## 五、改名、包名与签名
+
+- 应用名：AetherLink（清单、通知、磁贴、21 种语言、桌面端、商店标题）
+- Android 包名：`io.github.kirinnova.aetherlink`（JNI 符号、Kotlin 包路径、macOS bundle id 同步）
+- 更新源：指向 `KirinNova/usque-app`，避免下载到上游签名、无法覆盖安装的包
+- 签名证书：自签名，`CN=AetherLink, O=KirinNova`，有效期 2026-12-13 → 2526-12-17（500 年），
+  RSA-2048，PKCS#12；密钥与密码在仓库 Actions secrets 中，本机副本在 `/root/aetherlink-signing/`
+
+## 六、CI 修复
+
+- `usque-transport`：`sticky_reconnect_profile` 少了一个借用（E0308），补 `&profile`
+- rustfmt：两处行宽不合规，按 rustfmt 输出调整
+- `tool/release_contract.py`：`app_version` 正则写死了 `Usque`，改为品牌无关
+- `dart format`：用 Flutter 3.44.7 配套的 Dart 3.12.2 重新格式化 48 个文件
+- Archived Go oracle：fork 缺少上游历史，CI 先 `git fetch` 上游固定的 `UPSTREAM_COMMIT`
+- CodeQL：私有仓库未启用代码扫描（需要 GHAS），无 GHAS 时跳过该工作流

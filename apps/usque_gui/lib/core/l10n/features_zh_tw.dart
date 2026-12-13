@@ -234,7 +234,8 @@ const Map<String, String> kNetworkQualityZhTw = <String, String>{
 };
 
 const Map<String, String> kWindowsRecoveryZhTw = <String, String>{
-  'WINDOWS_DEVICE_REUSE_UNSUPPORTED': '請在「設定」中一併更新 AetherLink 元件。尚未啟動新的 VPN 連線。',
+  'WINDOWS_DEVICE_REUSE_UNSUPPORTED':
+      '請在「設定」中一併更新 AetherLink 元件。尚未啟動新的 VPN 連線。',
   'WINDOWS_DEVICE_RECOVERY_REQUIRED':
       '上次連線尚未清理完成。請完全關閉 AetherLink，重新開啟後再試一次。若問題持續，請開啟「診斷」。',
   'WINDOWS_RECOVERY_FAILED': '未能完整還原上次 VPN 的網路狀態，尚未建立新 VPN 連線。請重試連線，或檢視本機診斷。',
@@ -289,7 +290,8 @@ const Map<String, String> kNetworkSettingsZhTw = <String, String>{
   'settings_confirmation_unavailable':
       '仍無法確認網路設定。若重新整理後仍出現此提示，請完全關閉並重新開啟 AetherLink 後核對設定。',
   'settings_saved': '已儲存',
-  'settings_unsupported': '請完全關閉 AetherLink 後重新開啟，再試著儲存。若問題持續，請在「設定」中更新 AetherLink。',
+  'settings_unsupported':
+      '請完全關閉 AetherLink 後重新開啟，再試著儲存。若問題持續，請在「設定」中更新 AetherLink。',
   'settings_save_failed': '設定儲存失敗，已保留你的修改。',
   'settings_reconnect': '重新連線',
 };

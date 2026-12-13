@@ -449,6 +449,21 @@ jobs:
         working-directory: oracle/go
         run: go mod verify
 
+      - name: Fetch the archived fork point
+        # The oracle is verified against the upstream commit it was frozen at.
+        # A fork that imported the sources without upstream history must fetch
+        # that commit, otherwise the archive cannot be verified at all.
+        run: |
+          set -euo pipefail
+          commit="$(cat oracle/go/UPSTREAM_COMMIT)"
+          if ! git cat-file -e "${commit}^{commit}" 2>/dev/null; then
+            git remote add upstream https://github.com/GeorgeXie2333/usque-app.git
+            if ! git fetch --depth 1 upstream "$commit"; then
+              git fetch --depth 1000 upstream main
+            fi
+          fi
+          test "$(git cat-file -t "$commit")" = "commit"
+
       - name: Verify archived source against fork point
         run: python tool/verify_oracle_archive.py
 

@@ -968,7 +968,7 @@ void main() {
       package: UpdatePackage(
         name: 'usque-v0.4.1-android-arm64-v8a.apk',
         downloadUrl:
-            'https://github.com/GeorgeXie2333/usque-app/releases/download/v0.4.1/usque-v0.4.1-android-arm64-v8a.apk',
+            'https://github.com/KirinNova/usque-app/releases/download/v0.4.1/usque-v0.4.1-android-arm64-v8a.apk',
         size: 1024,
         sha256:
             'a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5',
@@ -3999,7 +3999,7 @@ void main() {
   testWidgets('Windows settings hide the per-app proxy picker', (tester) async {
     debugDefaultTargetPlatformOverride = TargetPlatform.windows;
     try {
-      const channel = MethodChannel('io.github.georgexie2333.usque/engine');
+      const channel = MethodChannel('io.github.kirinnova.aetherlink/engine');
       final messenger = tester.binding.defaultBinaryMessenger;
       messenger.setMockMethodCallHandler(channel, (call) async {
         if (call.method == 'getWindowVisibility') return true;
@@ -4052,11 +4052,11 @@ void main() {
           available: true,
           version: 'v0.4.1',
           releaseUrl:
-              'https://github.com/GeorgeXie2333/usque-app/releases/tag/v0.4.1',
+              'https://github.com/KirinNova/usque-app/releases/tag/v0.4.1',
           package: UpdatePackage(
             name: 'usque-v0.4.1-windows-x64-v2.msi',
             downloadUrl:
-                'https://github.com/GeorgeXie2333/usque-app/releases/download/v0.4.1/usque-v0.4.1-windows-x64-v2.msi',
+                'https://github.com/KirinNova/usque-app/releases/download/v0.4.1/usque-v0.4.1-windows-x64-v2.msi',
             size: 20 * 1024 * 1024,
             sha256:
                 'a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5',
@@ -4535,7 +4535,7 @@ void main() {
       expect(find.text('Browser'), findsOneWidget);
       expect(find.text('Mail'), findsOneWidget);
       expect(find.text('Settings'), findsNothing);
-      expect(find.text('io.github.georgexie2333.usque'), findsNothing);
+      expect(find.text('io.github.kirinnova.aetherlink'), findsNothing);
 
       await tester.tap(find.text('Select visible'));
       await tester.pump();
@@ -4760,8 +4760,8 @@ void main() {
     expect(
       PerAppProxySettings(
         mode: PerAppMode.include,
-        packageNames: const <String>['io.github.georgexie2333.usque'],
-      ).validationError(selfPackage: 'io.github.georgexie2333.usque'),
+        packageNames: const <String>['io.github.kirinnova.aetherlink'],
+      ).validationError(selfPackage: 'io.github.kirinnova.aetherlink'),
       'ANDROID_PER_APP_EMPTY',
     );
     expect(
@@ -5166,7 +5166,7 @@ void main() {
   ) async {
     debugDefaultTargetPlatformOverride = TargetPlatform.windows;
     try {
-      const channel = MethodChannel('io.github.georgexie2333.usque/engine');
+      const channel = MethodChannel('io.github.kirinnova.aetherlink/engine');
       final messenger = tester.binding.defaultBinaryMessenger;
       messenger.setMockMethodCallHandler(channel, (call) async {
         if (call.method == 'getWindowVisibility') return true;

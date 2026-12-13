@@ -552,7 +552,8 @@ const Map<String, String> kPlCatalog = <String, String>{
   'diag_check_protection_route_ownership':
       'Trasy sieciowe zarządzane przez AetherLink',
   'diag_check_protection_recovery_journal': 'Dziennik odzyskiwania',
-  'diag_fail_ENGINE_UNAVAILABLE': 'Usługa połączenia AetherLink jest niedostępna',
+  'diag_fail_ENGINE_UNAVAILABLE':
+      'Usługa połączenia AetherLink jest niedostępna',
   'diag_fail_AGENT_UNREACHABLE':
       'Nie można połączyć się z systemową usługą sieciową AetherLink',
   'diag_fail_VPN_SERVICE_UNAVAILABLE': 'Usługa VPN niedostępna',

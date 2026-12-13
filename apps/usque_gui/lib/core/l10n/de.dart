@@ -249,7 +249,8 @@ const Map<String, String> kDeCatalog = <String, String>{
   'update_available': 'Eine neuere Version ist verfügbar:',
   'already_latest': 'Diese Installation ist bereits aktuell.',
   'open_release': 'Release-Seite öffnen',
-  'update_startup_description': 'Beim Start von AetherLink nach Updates suchen.',
+  'update_startup_description':
+      'Beim Start von AetherLink nach Updates suchen.',
   'update_checking': 'Suche nach einem Update…',
   'update_downloading': 'Update wird heruntergeladen…',
   'update_verifying': 'Update-Paket wird geprüft…',
@@ -559,7 +560,8 @@ const Map<String, String> kDeCatalog = <String, String>{
   'diag_check_protection_route_ownership':
       'Von AetherLink verwaltete Netzwerkrouten',
   'diag_check_protection_recovery_journal': 'Wiederherstellungsjournal',
-  'diag_fail_ENGINE_UNAVAILABLE': 'AetherLink-Verbindungsdienst nicht verfügbar',
+  'diag_fail_ENGINE_UNAVAILABLE':
+      'AetherLink-Verbindungsdienst nicht verfügbar',
   'diag_fail_AGENT_UNREACHABLE':
       'AetherLinks Systemnetzwerkdienst ist nicht erreichbar',
   'diag_fail_VPN_SERVICE_UNAVAILABLE': 'VPN-Dienst nicht verfügbar',
@@ -599,7 +601,8 @@ const Map<String, String> kDeCatalog = <String, String>{
       'Systemproxy-Zustand stimmt nicht überein',
   'diag_fail_ROUTE_RESTORE_INCOMPLETE': 'Routenwiederherstellung unvollständig',
   'diag_fail_DNS_RESTORE_INCOMPLETE': 'DNS-Wiederherstellung unvollständig',
-  'diag_fail_SYSTEM_PROXY_STALE': 'AetherLink-Systemproxy-Zustand nicht bereinigt',
+  'diag_fail_SYSTEM_PROXY_STALE':
+      'AetherLink-Systemproxy-Zustand nicht bereinigt',
   'diag_fail_PLATFORM_RECOVERY_PENDING':
       'Netzwerkeinstellungen des Systems noch nicht wiederhergestellt',
   'diag_fail_PACKET_SEND_FAILED': 'Paketsendung fehlgeschlagen',

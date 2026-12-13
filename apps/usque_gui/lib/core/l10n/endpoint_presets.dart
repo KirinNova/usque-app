@@ -133,7 +133,8 @@ const kEndpointPresetCatalogs = <String, Map<String, String>>{
     "endpoint_preset_only_hint": "Parar se a predefinição falhar.",
     "endpoint_preset_prefer_hint": "Recorrer a IPv4; o país pode mudar.",
     "endpoint_preset_fallback": "Alternativa IPv4",
-    "endpoint_preset_unsupported": "Atualize o AetherLink para usar predefinições.",
+    "endpoint_preset_unsupported":
+        "Atualize o AetherLink para usar predefinições.",
     "endpoint_preset_verify": "Verifique a conta primeiro.",
     "endpoint_preset_fallback_active":
         "Usando IPv4; o país pode ser diferente.",
@@ -149,7 +150,8 @@ const kEndpointPresetCatalogs = <String, Map<String, String>>{
     "endpoint_preset_only_hint": "Arrêter si le préréglage échoue.",
     "endpoint_preset_prefer_hint": "Repli en IPv4 ; le pays peut changer.",
     "endpoint_preset_fallback": "Adresse de repli IPv4",
-    "endpoint_preset_unsupported": "Mettez AetherLink à jour pour les préréglages.",
+    "endpoint_preset_unsupported":
+        "Mettez AetherLink à jour pour les préréglages.",
     "endpoint_preset_verify": "Vérifiez votre compte au préalable.",
     "endpoint_preset_fallback_active":
         "Repli en IPv4 ; le pays peut être différent.",
@@ -182,7 +184,8 @@ const kEndpointPresetCatalogs = <String, Map<String, String>>{
     "endpoint_preset_only_hint": "Interrompi se la preimpostazione fallisce.",
     "endpoint_preset_prefer_hint": "Ripiega su IPv4; il paese può cambiare.",
     "endpoint_preset_fallback": "Indirizzo IPv4 alternativo",
-    "endpoint_preset_unsupported": "Aggiorna AetherLink per le preimpostazioni.",
+    "endpoint_preset_unsupported":
+        "Aggiorna AetherLink per le preimpostazioni.",
     "endpoint_preset_verify": "Verifica prima il tuo account.",
     "endpoint_preset_fallback_active":
         "Ripiego su IPv4; il paese può essere diverso.",
@@ -247,7 +250,8 @@ const kEndpointPresetCatalogs = <String, Map<String, String>>{
     "endpoint_preset_only_hint": "التوقف إذا فشل الإعداد.",
     "endpoint_preset_prefer_hint": "الرجوع إلى IPv4؛ قد يتغير البلد.",
     "endpoint_preset_fallback": "عنوان IPv4 البديل",
-    "endpoint_preset_unsupported": "حدّث AetherLink لاستخدام الإعدادات المدمجة.",
+    "endpoint_preset_unsupported":
+        "حدّث AetherLink لاستخدام الإعدادات المدمجة.",
     "endpoint_preset_verify": "تحقق من حسابك أولاً.",
     "endpoint_preset_fallback_active": "تم الرجوع إلى IPv4؛ قد يختلف البلد.",
   },
@@ -262,7 +266,8 @@ const kEndpointPresetCatalogs = <String, Map<String, String>>{
     "endpoint_preset_only_hint": "در صورت خرابی پیش‌تنظیم متوقف شود.",
     "endpoint_preset_prefer_hint": "بازگشت به IPv4؛ ممکن است کشور تغییر کند.",
     "endpoint_preset_fallback": "نشانی جایگزین IPv4",
-    "endpoint_preset_unsupported": "برای پیش‌تنظیم‌ها AetherLink را به‌روز کنید.",
+    "endpoint_preset_unsupported":
+        "برای پیش‌تنظیم‌ها AetherLink را به‌روز کنید.",
     "endpoint_preset_verify": "ابتدا حساب خود را تأیید کنید.",
     "endpoint_preset_fallback_active":
         "از IPv4 استفاده می‌شود؛ ممکن است کشور متفاوت باشد.",
@@ -278,7 +283,8 @@ const kEndpointPresetCatalogs = <String, Map<String, String>>{
     "endpoint_preset_only_hint": "Berhenti jika prasetel gagal.",
     "endpoint_preset_prefer_hint": "Beralih ke IPv4; negara dapat berubah.",
     "endpoint_preset_fallback": "Alamat cadangan IPv4",
-    "endpoint_preset_unsupported": "Perbarui AetherLink untuk memakai prasetel.",
+    "endpoint_preset_unsupported":
+        "Perbarui AetherLink untuk memakai prasetel.",
     "endpoint_preset_verify": "Verifikasi akun Anda untuk memakai prasetel.",
     "endpoint_preset_fallback_active":
         "Beralih ke IPv4; negara mungkin berbeda.",
@@ -294,7 +300,8 @@ const kEndpointPresetCatalogs = <String, Map<String, String>>{
     "endpoint_preset_only_hint": "Dừng nếu thiết lập thất bại.",
     "endpoint_preset_prefer_hint": "Chuyển sang IPv4; quốc gia có thể đổi.",
     "endpoint_preset_fallback": "Địa chỉ IPv4 dự phòng",
-    "endpoint_preset_unsupported": "Cập nhật AetherLink để dùng thiết lập có sẵn.",
+    "endpoint_preset_unsupported":
+        "Cập nhật AetherLink để dùng thiết lập có sẵn.",
     "endpoint_preset_verify":
         "Hãy xác minh tài khoản để dùng thiết lập có sẵn.",
     "endpoint_preset_fallback_active":

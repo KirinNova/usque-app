@@ -145,7 +145,8 @@ const kScenarioZhCn = <String, String>{
   'scenario_switched': '已切换到 {name}',
   'undo': '撤销',
   'scenario_marks_modified': '应用后，场景“{name}”将显示为已修改。',
-  'scenario_custom_hint': '取消所选场景，端点、传输协议、IP 偏好和出口恢复为 AetherLink 默认设置，其他设置保持不变。',
+  'scenario_custom_hint':
+      '取消所选场景，端点、传输协议、IP 偏好和出口恢复为 AetherLink 默认设置，其他设置保持不变。',
   'scenario_unsupported': '此版本的 AetherLink 不支持场景，仍可管理账号。',
   'scenario_save_failed': '操作未能完成，请先刷新状态再重试。',
   'scenario_reference_missing': '此场景需要的账号或出口不可用。',
