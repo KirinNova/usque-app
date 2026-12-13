@@ -9,7 +9,9 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../core/frontend_presentation.dart';
 import '../core/theme_strings.dart';
+import '../core/usque_theme.dart';
 import '../models/app_models.dart';
+import '../models/network_settings.dart';
 import '../state/app_controller.dart';
 import '../widgets/chain_proxy_entry.dart';
 import '../widgets/common.dart';
@@ -196,7 +198,9 @@ class _ProxyScreenState extends State<ProxyScreen> {
         p.dnsMode == ProxyDnsMode.remote &&
         profile.transport == TransportPolicy.automatic &&
         profile.ipPolicy == IpPolicy.automatic &&
-        profile.endpointSelection == EndpointSelection.automatic &&
+        (profile.endpointSelection == EndpointSelection.automatic ||
+            !(widget.controller.engineCapabilities?.automaticEndpoints ??
+                true)) &&
         profile.mtu == UsqueProfile.defaultMtu;
   }
 
@@ -231,6 +235,10 @@ class _ProxyScreenState extends State<ProxyScreen> {
     final ts = ThemeStrings(widget.controller.strings.catalogId);
     final cc = _recommendedCongestionControl(profile);
     final conns = _recommendedMasqueConnections(profile);
+    final canAutoEndpoint =
+        (widget.controller.engineCapabilities?.automaticEndpoints ?? false) ||
+        widget.controller.identityStatus(profile.id).provider ==
+            IdentityProvider.zeroTrust;
     setState(() {
       _saving = true;
       _saveError = null;
@@ -240,7 +248,9 @@ class _ProxyScreenState extends State<ProxyScreen> {
     final updated = profile.copyWith(
       transport: TransportPolicy.automatic,
       ipPolicy: IpPolicy.automatic,
-      endpointSelection: EndpointSelection.automatic,
+      endpointSelection: canAutoEndpoint
+          ? EndpointSelection.automatic
+          : profile.endpointSelection,
       mtu: UsqueProfile.defaultMtu,
       congestionControl: cc,
       masqueConnections: conns,
@@ -253,29 +263,16 @@ class _ProxyScreenState extends State<ProxyScreen> {
         socksIpv4: '127.0.0.1',
         socksIpv6: '::1',
         socksPort: 1080,
-        socksListeners: const <String>[],
         httpIpv4: '127.0.0.1',
         httpIpv6: '::1',
         httpPort: 8080,
-        httpListeners: const <String>[],
         dnsMode: ProxyDnsMode.remote,
       ),
     );
-    final applied = await widget.controller.saveNetwork(
-      updated,
-      changedFields: <String>[
-        'transport',
-        'ip_policy',
-        'endpoint',
-        'mtu',
-        if (cc != profile.congestionControl) 'congestion_control',
-        if (conns != profile.masqueConnections) 'masque_connections',
-        'frontends',
-        'proxy.socks5_listeners',
-        'proxy.http_listeners',
-        'proxy.dns_mode',
-      ],
-    );
+    final fields = networkSettingsChangedFields(profile, updated);
+    final applied = fields.isEmpty
+        ? true
+        : await widget.controller.saveNetwork(updated, changedFields: fields);
     if (!mounted) return;
     setState(() {
       _saving = false;
@@ -902,10 +899,22 @@ class _ProxyAutoSetupPanel extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
+    final tokens = UsqueTokens.of(context);
+    final alpha = tokens.hasCustomBackground
+        ? tokens.cardOpacity.clamp(0.60, 1.0)
+        : tokens.cardOpacity;
+    final surface = alpha < 0.999
+        ? scheme.surfaceContainerLow.withValues(alpha: alpha)
+        : scheme.surfaceContainerLow;
     return Material(
       key: const ValueKey('proxy-auto-setup-panel'),
-      color: scheme.surfaceContainerLow,
-      borderRadius: BorderRadius.circular(20),
+      color: surface,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(22),
+        side: tokens.borderlessCards
+            ? BorderSide.none
+            : BorderSide(color: scheme.outlineVariant.withValues(alpha: 0.28)),
+      ),
       clipBehavior: Clip.antiAlias,
       child: Padding(
         padding: const EdgeInsets.all(16),

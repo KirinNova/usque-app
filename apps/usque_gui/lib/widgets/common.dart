@@ -569,20 +569,60 @@ class ContentGroup extends StatelessWidget {
     if (!tokens.hasCustomBackground) {
       return content;
     }
-    final surfaceAlpha = tokens.cardOpacity.clamp(0.55, 1.0);
-    return Material(
-      color: theme.colorScheme.surface.withValues(alpha: surfaceAlpha),
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(tokens.cardRadius),
-        side: tokens.borderlessCards
-            ? BorderSide.none
-            : BorderSide(color: tokens.hairline),
+    final scheme = theme.colorScheme;
+    final effectiveAlpha = tokens.cardOpacity.clamp(0.60, 1.0);
+    final surface = effectiveAlpha < 0.999
+        ? scheme.surfaceContainerLow.withValues(alpha: effectiveAlpha)
+        : scheme.surfaceContainerLow;
+    final border = tokens.borderlessCards
+        ? BorderSide.none
+        : BorderSide(color: scheme.outlineVariant.withValues(alpha: 0.28));
+    final segments = <Widget>[
+      Padding(
+        padding: const EdgeInsets.fromLTRB(
+          RowInsets.horizontal,
+          14,
+          RowInsets.horizontal,
+          12,
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Semantics(
+              header: true,
+              child: Text(
+                title,
+                style: theme.textTheme.titleSmall?.copyWith(
+                  color: scheme.onSurface,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+            ),
+            if (hint != null) ...[const SizedBox(height: 2), HintText(hint!)],
+          ],
+        ),
       ),
-      clipBehavior: Clip.antiAlias,
-      child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 12),
-        child: content,
-      ),
+      ...children,
+    ];
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: List<Widget>.generate(segments.length, (index) {
+        final isFirst = index == 0;
+        final isLast = index == segments.length - 1;
+        final radius = BorderRadius.vertical(
+          top: Radius.circular(isFirst ? 22 : 6),
+          bottom: Radius.circular(isLast ? 22 : 6),
+        );
+        return Padding(
+          padding: EdgeInsets.only(bottom: isLast ? 0 : 3),
+          child: Material(
+            color: surface,
+            shape: RoundedRectangleBorder(borderRadius: radius, side: border),
+            clipBehavior: Clip.antiAlias,
+            child: segments[index],
+          ),
+        );
+      }),
     );
   }
 }
@@ -931,15 +971,28 @@ class _PanelState extends State<Panel> {
     final bool focused = interactive && _focused;
     final bool lifted = interactive && (_hovered || focused);
     final double cardRadius = tokens.cardRadius;
-    final Color baseColor = widget.color ?? theme.colorScheme.surface;
-    final Color panelColor = tokens.cardOpacity < 0.999
-        ? baseColor.withValues(alpha: tokens.cardOpacity)
+    final Color baseColor =
+        widget.color ??
+        (tokens.hasCustomBackground
+            ? theme.colorScheme.surfaceContainerLow
+            : theme.colorScheme.surface);
+    final double effectiveAlpha = tokens.hasCustomBackground
+        ? tokens.cardOpacity.clamp(0.60, 1.0)
+        : tokens.cardOpacity;
+    final Color panelColor = effectiveAlpha < 0.999
+        ? baseColor.withValues(alpha: effectiveAlpha)
         : baseColor;
     final BorderSide border = focused
         ? BorderSide(color: theme.colorScheme.primary, width: 2)
         : tokens.borderlessCards
         ? BorderSide.none
-        : BorderSide(color: lifted ? tokens.hairlineStrong : tokens.hairline);
+        : BorderSide(
+            color: lifted
+                ? tokens.hairlineStrong
+                : tokens.hasCustomBackground
+                ? theme.colorScheme.outlineVariant.withValues(alpha: 0.28)
+                : tokens.hairline,
+          );
 
     Widget panelChild = Padding(padding: widget.padding, child: widget.child);
     if (interactive) {

@@ -428,32 +428,52 @@ class _HomeUpdateBanner extends StatelessWidget {
   final AppController controller;
 
   @override
-  Widget build(BuildContext context) => ControllerSelector<UpdateCheckResult?>(
-    controller: controller,
-    active: (app) => app.section == AppSection.home,
-    selector: (app) => app.updateResult,
-    builder: (context, update) {
-      if (update == null || !update.available) {
-        return const SizedBox.shrink();
-      }
-      final strings = controller.strings;
-      final version = (update.version ?? '').trim();
-      final label = version.isEmpty
-          ? strings.get('updates')
-          : '${strings.get('update_available')} $version';
-      return Padding(
-        padding: const EdgeInsets.only(top: UsqueSpace.s, bottom: UsqueSpace.m),
-        child: WarningBanner(
-          key: const ValueKey('home-update-available-banner'),
-          title: strings.get('updates'),
-          message: label,
-          action: TextButton.icon(
-            onPressed: () => controller.selectSection(AppSection.settings),
-            icon: const Icon(LucideIcons.download, size: 16),
-            label: Text(strings.get('download')),
-          ),
+  Widget build(BuildContext context) =>
+      ControllerSelector<({UpdateCheckResult? update, bool dismissed})>(
+        controller: controller,
+        active: (app) => app.section == AppSection.home,
+        selector: (app) => (
+          update: app.updateResult,
+          dismissed: app.updateBannerDismissed,
         ),
+        builder: (context, view) {
+          final update = view.update;
+          if (view.dismissed || update == null || !update.available) {
+            return const SizedBox.shrink();
+          }
+          final strings = controller.strings;
+          final version = (update.version ?? '').trim();
+          final label = version.isEmpty
+              ? strings.get('updates')
+              : '${strings.get('update_available')} $version';
+          return Padding(
+            padding: const EdgeInsets.only(
+              top: UsqueSpace.s,
+              bottom: UsqueSpace.m,
+            ),
+            child: WarningBanner(
+              key: const ValueKey('home-update-available-banner'),
+              title: strings.get('updates'),
+              message: label,
+              action: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: <Widget>[
+                  TextButton.icon(
+                    onPressed: () =>
+                        controller.selectSection(AppSection.settings),
+                    icon: const Icon(LucideIcons.download, size: 16),
+                    label: Text(strings.get('download')),
+                  ),
+                  IconButton(
+                    onPressed: controller.dismissUpdateBanner,
+                    icon: const Icon(LucideIcons.x, size: 16),
+                    tooltip: strings.get('cancel'),
+                    visualDensity: VisualDensity.compact,
+                  ),
+                ],
+              ),
+            ),
+          );
+        },
       );
-    },
-  );
 }

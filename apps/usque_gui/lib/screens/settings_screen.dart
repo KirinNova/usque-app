@@ -556,11 +556,8 @@ class _UpdateActions extends StatelessWidget {
             ],
           ),
           if (package == null) ...<Widget>[
-            const SizedBox(height: 10),
-            WarningBanner(
-              title: strings.get('updates'),
-              message: strings.get('update_package_unavailable'),
-            ),
+            const SizedBox(height: 6),
+            HintText(strings.get('update_package_unavailable')),
           ],
           const SizedBox(height: 12),
         ],

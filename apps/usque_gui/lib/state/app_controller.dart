@@ -849,6 +849,14 @@ class AppController extends ChangeNotifier {
   bool snapshotStreamDegraded = false;
   bool _userDisconnectedThisSession = false;
   UpdateCheckResult? updateResult;
+  bool updateBannerDismissed = false;
+
+  void dismissUpdateBanner() {
+    if (updateBannerDismissed) return;
+    updateBannerDismissed = true;
+    _notifyListeners();
+  }
+
   UpdateOperationPhase updatePhase = UpdateOperationPhase.idle;
   int updateDownloadedBytes = 0;
   int updateTotalBytes = 0;
@@ -3135,11 +3143,6 @@ class AppController extends ChangeNotifier {
         }
         await _applyUpdateResult(result, generation);
         if (_disposed || generation != _updateOperationGeneration) return;
-        if (result.available) {
-          lastNotice =
-              '${strings.get('update_available')} ${result.version ?? ''}'
-                  .trim();
-        }
         _notifyListeners();
       } on Object {
         // Automatic checks are optional and must not affect tunnel state.
@@ -3199,7 +3202,9 @@ class AppController extends ChangeNotifier {
       updateDownloadedBytes = 0;
       updateTotalBytes = 0;
     }
+    final versionChanged = updateResult?.version != result.version;
     updateResult = result;
+    if (versionChanged) updateBannerDismissed = false;
     if (!result.available) {
       updatePhase = UpdateOperationPhase.idle;
     } else if (downloadedUpdatePath != null && !packageChanged) {
