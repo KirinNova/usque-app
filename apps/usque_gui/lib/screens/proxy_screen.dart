@@ -839,119 +839,122 @@ class _ProxyAutoSetupPanel extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
-    return Container(
+    return Material(
       key: const ValueKey('proxy-auto-setup-panel'),
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: scheme.surfaceContainerLow,
-        borderRadius: BorderRadius.circular(20),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: <Widget>[
-          Row(
-            children: <Widget>[
-              Container(
-                width: 36,
-                height: 36,
-                decoration: BoxDecoration(
-                  color: scheme.primary.withValues(alpha: 0.14),
-                  borderRadius: BorderRadius.circular(10),
+      color: scheme.surfaceContainerLow,
+      borderRadius: BorderRadius.circular(20),
+      clipBehavior: Clip.antiAlias,
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: <Widget>[
+            Row(
+              children: <Widget>[
+                Container(
+                  width: 36,
+                  height: 36,
+                  decoration: BoxDecoration(
+                    color: scheme.primary.withValues(alpha: 0.14),
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                  child: Icon(
+                    LucideIcons.wandSparkles,
+                    size: 18,
+                    color: scheme.primary,
+                  ),
                 ),
-                child: Icon(
-                  LucideIcons.wandSparkles,
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Text(
+                    ts.proxyAutoTitle,
+                    style: theme.textTheme.titleMedium,
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 10,
+                    vertical: 4,
+                  ),
+                  decoration: BoxDecoration(
+                    color: isAutoActive
+                        ? scheme.primaryContainer
+                        : scheme.surfaceContainerHigh,
+                    borderRadius: BorderRadius.circular(999),
+                  ),
+                  child: Text(
+                    isAutoActive
+                        ? ts.proxyAutoActiveBadge
+                        : ts.proxyAutoCustomBadge,
+                    style: theme.textTheme.labelSmall?.copyWith(
+                      letterSpacing: 0,
+                      color: isAutoActive
+                          ? scheme.onPrimaryContainer
+                          : scheme.onSurfaceVariant,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 10),
+            Text(
+              ts.proxyAutoSubtitle,
+              style: theme.textTheme.bodySmall?.copyWith(
+                color: scheme.onSurfaceVariant,
+              ),
+            ),
+            const SizedBox(height: 12),
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: <Widget>[
+                FilledButton.icon(
+                  key: const ValueKey('proxy-auto-configure'),
+                  onPressed: busy ? null : onAutoConfigure,
+                  icon: Icon(
+                    isAutoActive
+                        ? LucideIcons.circleCheck
+                        : LucideIcons.sparkles,
+                    size: 17,
+                  ),
+                  label: Text(
+                    isAutoActive
+                        ? ts.proxyAutoAlreadyOptimal
+                        : ts.proxyAutoButton,
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 8),
+            Theme(
+              data: theme.copyWith(dividerColor: Colors.transparent),
+              child: ExpansionTile(
+                key: const ValueKey('proxy-usage-guide'),
+                tilePadding: EdgeInsets.zero,
+                childrenPadding: const EdgeInsets.only(bottom: 6),
+                leading: Icon(
+                  LucideIcons.circleHelp,
                   size: 18,
                   color: scheme.primary,
                 ),
+                title: Text(
+                  ts.proxyGuideTitle,
+                  style: theme.textTheme.titleSmall,
+                ),
+                children: <Widget>[
+                  _GuideRow(text: ts.proxyGuideTunnel),
+                  const SizedBox(height: 6),
+                  _GuideRow(text: ts.proxyGuideLocal),
+                  const SizedBox(height: 6),
+                  _GuideRow(text: ts.proxyGuideChain),
+                  const SizedBox(height: 6),
+                  _GuideRow(text: ts.proxyGuideStability),
+                ],
               ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Text(
-                  ts.proxyAutoTitle,
-                  style: theme.textTheme.titleMedium,
-                ),
-              ),
-              const SizedBox(width: 8),
-              Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 10,
-                  vertical: 4,
-                ),
-                decoration: BoxDecoration(
-                  color: isAutoActive
-                      ? scheme.primaryContainer
-                      : scheme.surfaceContainerHigh,
-                  borderRadius: BorderRadius.circular(999),
-                ),
-                child: Text(
-                  isAutoActive
-                      ? ts.proxyAutoActiveBadge
-                      : ts.proxyAutoCustomBadge,
-                  style: theme.textTheme.labelSmall?.copyWith(
-                    letterSpacing: 0,
-                    color: isAutoActive
-                        ? scheme.onPrimaryContainer
-                        : scheme.onSurfaceVariant,
-                  ),
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 10),
-          Text(
-            ts.proxyAutoSubtitle,
-            style: theme.textTheme.bodySmall?.copyWith(
-              color: scheme.onSurfaceVariant,
             ),
-          ),
-          const SizedBox(height: 12),
-          Wrap(
-            spacing: 8,
-            runSpacing: 8,
-            children: <Widget>[
-              FilledButton.icon(
-                key: const ValueKey('proxy-auto-configure'),
-                onPressed: busy ? null : onAutoConfigure,
-                icon: Icon(
-                  isAutoActive ? LucideIcons.circleCheck : LucideIcons.sparkles,
-                  size: 17,
-                ),
-                label: Text(
-                  isAutoActive
-                      ? ts.proxyAutoAlreadyOptimal
-                      : ts.proxyAutoButton,
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 8),
-          Theme(
-            data: theme.copyWith(dividerColor: Colors.transparent),
-            child: ExpansionTile(
-              key: const ValueKey('proxy-usage-guide'),
-              tilePadding: EdgeInsets.zero,
-              childrenPadding: const EdgeInsets.only(bottom: 6),
-              leading: Icon(
-                LucideIcons.circleHelp,
-                size: 18,
-                color: scheme.primary,
-              ),
-              title: Text(
-                ts.proxyGuideTitle,
-                style: theme.textTheme.titleSmall,
-              ),
-              children: <Widget>[
-                _GuideRow(text: ts.proxyGuideTunnel),
-                const SizedBox(height: 6),
-                _GuideRow(text: ts.proxyGuideLocal),
-                const SizedBox(height: 6),
-                _GuideRow(text: ts.proxyGuideChain),
-                const SizedBox(height: 6),
-                _GuideRow(text: ts.proxyGuideStability),
-              ],
-            ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
