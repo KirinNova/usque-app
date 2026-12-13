@@ -9,6 +9,7 @@ import '../models/theme_customization.dart';
 import '../state/app_controller.dart';
 import '../widgets/common.dart';
 import '../widgets/controller_selector.dart';
+import '../widgets/tv_text_input.dart';
 import '../widgets/usque_dialog.dart';
 import '../widgets/usque_logo.dart';
 
@@ -110,7 +111,7 @@ class _ThemeCustomizationScreenState extends State<ThemeCustomizationScreen> {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: <Widget>[
-              TextField(
+              tvTextField(
                 key: const ValueKey('theme-import-input'),
                 controller: input,
                 maxLines: 6,
@@ -818,7 +819,7 @@ class _NavigationCategory extends StatelessWidget {
                 style: theme.textTheme.titleMedium,
               ),
               const SizedBox(height: 10),
-              TextField(
+              tvTextField(
                 key: const ValueKey('theme-custom-home-title'),
                 controller: homeTitleController,
                 maxLength: 32,
@@ -994,7 +995,7 @@ class _CustomColorDialogState extends State<_CustomColorDialog> {
             ),
           ),
           const SizedBox(height: 14),
-          TextField(
+          tvTextField(
             key: const ValueKey('theme-custom-hex-input'),
             controller: _hexController,
             style: UsqueTheme.mono(context),
