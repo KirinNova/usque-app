@@ -130,12 +130,10 @@ class ThemeStrings {
   String get customBgPickButton => _pick('Choose image', '选择图片', '選擇圖片');
   String get customBgReplaceButton => _pick('Change image', '更换图片', '更換圖片');
   String get customBgPathButton => _pick('Set path', '输入路径', '輸入路徑');
-  String get customBgClearButton =>
-      _pick('Remove background', '清除背景', '清除背景');
+  String get customBgClearButton => _pick('Remove background', '清除背景', '清除背景');
   String get homeCardBgClearButton =>
       _pick('Remove card image', '清除卡片背景', '清除卡片背景');
-  String get customIconClearButton =>
-      _pick('Reset icon', '恢复默认图标', '恢復預設圖示');
+  String get customIconClearButton => _pick('Reset icon', '恢复默认图标', '恢復預設圖示');
   String get homeCardBgApplied =>
       _pick('Home card background updated', '首页卡片背景已生效', '首頁卡片背景已生效');
   String get homeCardBgCleared =>

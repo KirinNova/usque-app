@@ -60,6 +60,7 @@ class CroppedThemeImage extends StatelessWidget {
     this.blur = 0.0,
     this.maxBlurSigma = 24.0,
     this.dim = 0.0,
+    this.cacheWidth,
     this.fallback,
     super.key,
   });
@@ -72,6 +73,7 @@ class CroppedThemeImage extends StatelessWidget {
   final double blur;
   final double maxBlurSigma;
   final double dim;
+  final int? cacheWidth;
   final Widget? fallback;
 
   @override
@@ -87,6 +89,8 @@ class CroppedThemeImage extends StatelessWidget {
       alignment: alignment,
       width: double.infinity,
       height: double.infinity,
+      cacheWidth: cacheWidth,
+      filterQuality: FilterQuality.medium,
       gaplessPlayback: true,
       errorBuilder: (_, _, _) => emptyWidget,
     );
@@ -113,18 +117,20 @@ class CroppedThemeImage extends StatelessWidget {
       );
     }
 
-    return ClipRect(
-      child: Stack(
-        fit: StackFit.expand,
-        children: <Widget>[
-          image,
-          if (dim.abs() > 0.001)
-            ColoredBox(
-              color: (dim > 0 ? Colors.black : Colors.white).withValues(
-                alpha: dim.abs().clamp(0.0, 0.8),
+    return RepaintBoundary(
+      child: ClipRect(
+        child: Stack(
+          fit: StackFit.expand,
+          children: <Widget>[
+            image,
+            if (dim.abs() > 0.001)
+              ColoredBox(
+                color: (dim > 0 ? Colors.black : Colors.white).withValues(
+                  alpha: dim.abs().clamp(0.0, 0.8),
+                ),
               ),
-            ),
-        ],
+          ],
+        ),
       ),
     );
   }

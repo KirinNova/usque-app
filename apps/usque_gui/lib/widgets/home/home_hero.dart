@@ -243,7 +243,7 @@ class HomeConnectionHero extends StatelessWidget {
                 clipBehavior: Clip.antiAlias,
                 child: Stack(
                   children: <Widget>[
-                    if (hasCardImage)
+                    if (hasCardImage) ...<Widget>[
                       Positioned.fill(
                         child: CroppedThemeImage(
                           path: custom.homeCardImagePath,
@@ -251,7 +251,45 @@ class HomeConnectionHero extends StatelessWidget {
                           cropY: custom.homeCardCropY,
                           cropScale: custom.homeCardCropScale,
                           quarterTurns: custom.homeCardQuarterTurns,
-                          dim: 0.36,
+                          dim: 0.22,
+                          cacheWidth: 1280,
+                        ),
+                      ),
+                      Positioned.fill(
+                        child: IgnorePointer(
+                          child: DecoratedBox(
+                            decoration: BoxDecoration(
+                              gradient: LinearGradient(
+                                begin: Alignment.topCenter,
+                                end: Alignment.bottomCenter,
+                                colors: <Color>[
+                                  Colors.black.withValues(alpha: 0.14),
+                                  Colors.black.withValues(alpha: 0.56),
+                                ],
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ] else
+                      Positioned.fill(
+                        child: IgnorePointer(
+                          child: DecoratedBox(
+                            decoration: BoxDecoration(
+                              gradient: LinearGradient(
+                                begin: Alignment.topLeft,
+                                end: Alignment.bottomRight,
+                                colors: <Color>[
+                                  scheme.primaryContainer,
+                                  Color.lerp(
+                                    scheme.primaryContainer,
+                                    scheme.tertiaryContainer,
+                                    0.32,
+                                  )!,
+                                ],
+                              ),
+                            ),
+                          ),
                         ),
                       ),
                     if (custom.showHomeHeroDecoration)
@@ -274,19 +312,32 @@ class HomeConnectionHero extends StatelessWidget {
                             child: Container(
                               padding: const EdgeInsets.symmetric(
                                 horizontal: 10,
-                                vertical: 4,
+                                vertical: 5,
                               ),
                               decoration: BoxDecoration(
                                 color: badgeBg,
-                                borderRadius: BorderRadius.circular(8),
+                                borderRadius: BorderRadius.circular(999),
                               ),
-                              child: Text(
-                                protocolTag,
-                                style: theme.textTheme.labelSmall?.copyWith(
-                                  color: heroTextColor,
-                                  fontWeight: FontWeight.w700,
-                                  letterSpacing: 0.2,
-                                ),
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: <Widget>[
+                                  Icon(
+                                    view.phase == ConnectionPhase.connected
+                                        ? LucideIcons.shieldCheck
+                                        : LucideIcons.zap,
+                                    size: 13,
+                                    color: heroTextColor,
+                                  ),
+                                  const SizedBox(width: 5),
+                                  Text(
+                                    protocolTag,
+                                    style: theme.textTheme.labelSmall?.copyWith(
+                                      color: heroTextColor,
+                                      fontWeight: FontWeight.w700,
+                                      letterSpacing: 0.2,
+                                    ),
+                                  ),
+                                ],
                               ),
                             ),
                           ),

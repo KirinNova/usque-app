@@ -217,6 +217,7 @@ class _UsqueBootstrapState extends State<UsqueBootstrap>
                           quarterTurns: customization.backgroundQuarterTurns,
                           blur: customization.backgroundBlur,
                           dim: customization.backgroundDim,
+                          cacheWidth: 1440,
                         ),
                       ),
                     content,

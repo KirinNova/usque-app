@@ -60,6 +60,7 @@ class HomePhoneHeader extends StatelessWidget {
                             cropY: custom.customIconCropY,
                             cropScale: custom.customIconCropScale,
                             quarterTurns: custom.customIconQuarterTurns,
+                            cacheWidth: 256,
                             fallback: const UsqueLogo(size: 40),
                           ),
                         ),

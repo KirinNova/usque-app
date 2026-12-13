@@ -411,6 +411,7 @@ class _DesktopHeroCard extends StatelessWidget {
                 cropScale: custom.homeCardCropScale,
                 quarterTurns: custom.homeCardQuarterTurns,
                 dim: 0.45,
+                cacheWidth: 1280,
               ),
             ),
             Padding(padding: padding, child: child),

@@ -57,7 +57,7 @@ class SukiFloatingBottomBar extends StatelessWidget {
         boxShadow: <BoxShadow>[
           BoxShadow(
             color: scheme.shadow.withValues(alpha: 0.18),
-            blurRadius: 20,
+            blurRadius: 14,
             offset: const Offset(0, 8),
           ),
         ],
@@ -81,13 +81,17 @@ class SukiFloatingBottomBar extends StatelessWidget {
     );
 
     if (blurEnabled) {
-      bar = ClipRRect(
-        borderRadius: BorderRadius.circular(999),
-        child: BackdropFilter(
-          filter: ImageFilter.blur(sigmaX: 18, sigmaY: 18),
-          child: bar,
+      bar = RepaintBoundary(
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(999),
+          child: BackdropFilter(
+            filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
+            child: bar,
+          ),
         ),
       );
+    } else {
+      bar = RepaintBoundary(child: bar);
     }
 
     final narrow = MediaQuery.sizeOf(context).width < 380;

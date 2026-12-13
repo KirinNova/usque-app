@@ -653,39 +653,47 @@ class _ThemeCustomizationScreenState extends State<ThemeCustomizationScreen> {
                 onSelected: (next) => setState(() => _category = next),
               ),
               const SizedBox(height: 14),
-              switch (_category) {
-                _ThemeCategory.colors => _buildColorsSection(
-                  context,
-                  ts,
-                  view.theme,
-                  view.custom,
+              AnimatedSwitcher(
+                duration: UsqueMotion.of(context, UsqueMotion.fast),
+                switchInCurve: UsqueMotion.standard,
+                switchOutCurve: UsqueMotion.exit,
+                child: KeyedSubtree(
+                  key: ValueKey<_ThemeCategory>(_category),
+                  child: switch (_category) {
+                    _ThemeCategory.colors => _buildColorsSection(
+                      context,
+                      ts,
+                      view.theme,
+                      view.custom,
+                    ),
+                    _ThemeCategory.background => _buildBackgroundSection(
+                      context,
+                      ts,
+                      view.custom,
+                    ),
+                    _ThemeCategory.cards => _buildCardsSection(
+                      context,
+                      ts,
+                      view.custom,
+                    ),
+                    _ThemeCategory.home => _buildHomeSection(
+                      context,
+                      ts,
+                      view.custom,
+                    ),
+                    _ThemeCategory.navigation => _buildNavigationSection(
+                      context,
+                      ts,
+                      view.custom,
+                    ),
+                    _ThemeCategory.package => _buildPackageSection(
+                      context,
+                      ts,
+                      view.custom,
+                    ),
+                  },
                 ),
-                _ThemeCategory.background => _buildBackgroundSection(
-                  context,
-                  ts,
-                  view.custom,
-                ),
-                _ThemeCategory.cards => _buildCardsSection(
-                  context,
-                  ts,
-                  view.custom,
-                ),
-                _ThemeCategory.home => _buildHomeSection(
-                  context,
-                  ts,
-                  view.custom,
-                ),
-                _ThemeCategory.navigation => _buildNavigationSection(
-                  context,
-                  ts,
-                  view.custom,
-                ),
-                _ThemeCategory.package => _buildPackageSection(
-                  context,
-                  ts,
-                  view.custom,
-                ),
-              },
+              ),
             ],
           ),
         );
@@ -1316,64 +1324,81 @@ class _SukiCompactPreviewCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
-    final cardColor = custom.cardOpacity < 0.999
-        ? scheme.surfaceContainerLow.withValues(alpha: custom.cardOpacity)
+    final effectiveAlpha = custom.hasBackgroundImage
+        ? custom.cardOpacity.clamp(0.60, 1.0)
+        : custom.cardOpacity;
+    final cardColor = effectiveAlpha < 0.999
+        ? scheme.surfaceContainerLow.withValues(alpha: effectiveAlpha)
         : scheme.surfaceContainerLow;
 
-    return Material(
-      key: const ValueKey('theme-preview-card'),
-      color: cardColor,
-      borderRadius: BorderRadius.circular(24),
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.all(16),
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.center,
-            children: <Widget>[
-              _MiniPhonePreview(custom: custom, ts: ts, width: 96, height: 178),
-              const SizedBox(width: 16),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisSize: MainAxisSize.min,
-                  children: <Widget>[
-                    Text(
-                      ts.previewHeader,
-                      style: theme.textTheme.titleMedium?.copyWith(
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
-                    const SizedBox(height: 6),
-                    Text(
-                      '$modeLabel · $paletteLabel',
-                      style: theme.textTheme.bodyMedium?.copyWith(
-                        color: scheme.onSurfaceVariant,
-                      ),
-                    ),
-                    const SizedBox(height: 12),
-                    Wrap(
-                      spacing: 8,
-                      runSpacing: 6,
-                      children: <Widget>[
-                        _ColorDot(color: scheme.primary),
-                        _ColorDot(color: scheme.secondaryContainer),
-                        _ColorDot(color: scheme.tertiaryContainer),
-                        _ColorDot(color: scheme.surfaceContainerHighest),
-                      ],
-                    ),
-                    const SizedBox(height: 12),
-                    Text(
-                      ts.previewHint,
-                      style: theme.textTheme.bodySmall?.copyWith(
-                        color: scheme.onSurfaceVariant,
-                      ),
-                    ),
-                  ],
+    return RepaintBoundary(
+      child: Material(
+        key: const ValueKey('theme-preview-card'),
+        color: cardColor,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(24),
+          side: custom.borderlessCards
+              ? BorderSide.none
+              : BorderSide(
+                  color: scheme.outlineVariant.withValues(alpha: 0.28),
                 ),
-              ),
-            ],
+        ),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: onTap,
+          child: Padding(
+            padding: const EdgeInsets.all(16),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.center,
+              children: <Widget>[
+                _MiniPhonePreview(
+                  custom: custom,
+                  ts: ts,
+                  width: 96,
+                  height: 178,
+                ),
+                const SizedBox(width: 16),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisSize: MainAxisSize.min,
+                    children: <Widget>[
+                      Text(
+                        ts.previewHeader,
+                        style: theme.textTheme.titleMedium?.copyWith(
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                      const SizedBox(height: 6),
+                      Text(
+                        '$modeLabel · $paletteLabel',
+                        style: theme.textTheme.bodyMedium?.copyWith(
+                          color: scheme.onSurfaceVariant,
+                        ),
+                      ),
+                      const SizedBox(height: 12),
+                      Wrap(
+                        spacing: 8,
+                        runSpacing: 6,
+                        children: <Widget>[
+                          _ColorDot(color: scheme.primary),
+                          _ColorDot(color: scheme.secondaryContainer),
+                          _ColorDot(color: scheme.tertiaryContainer),
+                          _ColorDot(color: scheme.surfaceContainerHighest),
+                        ],
+                      ),
+                      const SizedBox(height: 12),
+                      Text(
+                        ts.previewHint,
+                        style: theme.textTheme.bodySmall?.copyWith(
+                          color: scheme.onSurfaceVariant,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
       ),
@@ -1456,6 +1481,7 @@ class _MiniPhonePreview extends StatelessWidget {
               blur: custom.backgroundBlur,
               maxBlurSigma: 12.0,
               dim: custom.backgroundDim,
+              cacheWidth: 512,
             ),
           if (custom.ambientBackground)
             DecoratedBox(
@@ -1489,6 +1515,7 @@ class _MiniPhonePreview extends StatelessWidget {
                             cropY: custom.customIconCropY,
                             cropScale: custom.customIconCropScale,
                             quarterTurns: custom.customIconQuarterTurns,
+                            cacheWidth: 128,
                           ),
                         ),
                       ),
@@ -1528,6 +1555,7 @@ class _MiniPhonePreview extends StatelessWidget {
                               cropScale: custom.homeCardCropScale,
                               quarterTurns: custom.homeCardQuarterTurns,
                               dim: 0.25,
+                              cacheWidth: 512,
                             ),
                           ),
                         if (custom.showHomeHeroDecoration)
@@ -1783,12 +1811,21 @@ class _SukiCategoryGrid extends StatelessWidget {
       );
     }
 
+    final tokens = UsqueTokens.of(context);
+    final gridAlpha = tokens.hasCustomBackground
+        ? tokens.cardOpacity.clamp(0.60, 1.0)
+        : tokens.cardOpacity;
     return Container(
       key: const ValueKey('theme-category-grid'),
       padding: const EdgeInsets.all(8),
       decoration: BoxDecoration(
-        color: scheme.surfaceContainerLow,
+        color: gridAlpha < 0.999
+            ? scheme.surfaceContainerLow.withValues(alpha: gridAlpha)
+            : scheme.surfaceContainerLow,
         borderRadius: BorderRadius.circular(24),
+        border: tokens.borderlessCards
+            ? null
+            : Border.all(color: scheme.outlineVariant.withValues(alpha: 0.28)),
       ),
       child: Column(
         children: <Widget>[
@@ -1870,8 +1907,11 @@ class _TonalSegmentedColumn extends StatelessWidget {
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     final tokens = UsqueTokens.of(context);
-    final surface = tokens.cardOpacity < 0.999
-        ? scheme.surfaceContainerLow.withValues(alpha: tokens.cardOpacity)
+    final effectiveAlpha = tokens.hasCustomBackground
+        ? tokens.cardOpacity.clamp(0.60, 1.0)
+        : tokens.cardOpacity;
+    final surface = effectiveAlpha < 0.999
+        ? scheme.surfaceContainerLow.withValues(alpha: effectiveAlpha)
         : scheme.surfaceContainerLow;
 
     return Column(
@@ -2057,6 +2097,14 @@ class _ColorSwatchSquare extends StatelessWidget {
   }
 }
 
+typedef _SwatchKey = (int, bool, ThemePaletteStyle);
+typedef _SwatchPalette = ({
+  Color top,
+  Color bottom,
+  Color center,
+  Color onPrimary,
+});
+
 class _ThreeToneSwatchCircle extends StatelessWidget {
   const _ThreeToneSwatchCircle({
     required this.seedColor,
@@ -2072,13 +2120,26 @@ class _ThreeToneSwatchCircle extends StatelessWidget {
   final double size;
   final bool selected;
 
+  static final Map<_SwatchKey, _SwatchPalette> _cache =
+      <_SwatchKey, _SwatchPalette>{};
+
   @override
   Widget build(BuildContext context) {
-    final previewScheme = ColorScheme.fromSeed(
-      seedColor: seedColor,
-      brightness: isDark ? Brightness.dark : Brightness.light,
-      dynamicSchemeVariant: paletteStyle.toDynamicSchemeVariant(),
-    );
+    final key = (seedColor.toARGB32(), isDark, paletteStyle);
+    final colors = _cache.putIfAbsent(key, () {
+      if (_cache.length > 256) _cache.clear();
+      final previewScheme = ColorScheme.fromSeed(
+        seedColor: seedColor,
+        brightness: isDark ? Brightness.dark : Brightness.light,
+        dynamicSchemeVariant: paletteStyle.toDynamicSchemeVariant(),
+      );
+      return (
+        top: previewScheme.secondaryContainer,
+        bottom: previewScheme.tertiaryContainer,
+        center: previewScheme.primary,
+        onPrimary: previewScheme.onPrimary,
+      );
+    });
     return SizedBox(
       width: size,
       height: size,
@@ -2088,17 +2149,17 @@ class _ThreeToneSwatchCircle extends StatelessWidget {
           CustomPaint(
             size: Size.square(size),
             painter: _ThreeTonePainter(
-              topColor: previewScheme.secondaryContainer,
-              bottomColor: previewScheme.tertiaryContainer,
-              centerColor: previewScheme.primary,
-              ringColor: selected ? previewScheme.primary : null,
+              topColor: colors.top,
+              bottomColor: colors.bottom,
+              centerColor: colors.center,
+              ringColor: selected ? colors.center : null,
             ),
           ),
           if (selected)
             Icon(
               Icons.check_rounded,
               size: size * 0.38,
-              color: previewScheme.onPrimary,
+              color: colors.onPrimary,
             ),
         ],
       ),
@@ -2386,6 +2447,7 @@ class _BackgroundThumbnail extends StatelessWidget {
               cropY: cropY,
               cropScale: cropScale,
               quarterTurns: quarterTurns,
+              cacheWidth: 256,
               fallback: Icon(
                 LucideIcons.imageOff,
                 size: 22,

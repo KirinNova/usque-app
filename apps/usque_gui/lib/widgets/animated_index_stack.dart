@@ -138,7 +138,10 @@ class _Section extends StatelessWidget {
             ignoring: !interactive,
             child: FadeTransition(
               opacity: opacity,
-              child: SlideTransition(position: offset, child: child),
+              child: SlideTransition(
+                position: offset,
+                child: RepaintBoundary(child: child),
+              ),
             ),
           ),
         ),
