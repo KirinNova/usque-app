@@ -1,6 +1,6 @@
 import '../models/theme_customization.dart';
 
-/// Localized strings for the SukiSU-Nova style theme customization UI.
+/// Localized strings for AetherLink's theme customization and proxy guidance UI.
 class ThemeStrings {
   const ThemeStrings(this.catalogId);
 
@@ -18,15 +18,11 @@ class ThemeStrings {
   String get entryTitle => _pick('Theme settings', '主题设置', '主題設定');
   String get entrySubtitle => _pick(
     'Colors, custom background, cards, floating bar & theme package',
-    '配色方案、自定义背景图、卡片样式、悬浮底栏与主题包',
-    '配色方案、自訂背景圖、卡片樣式、懸浮底欄與主題包',
+    '配色方案、自定义背景图、卡片样式、悬浮底栏与主题导入导出',
+    '配色方案、自訂背景圖、卡片樣式、懸浮底欄與主題匯入匯出',
   );
 
-  String get previewHeader => _pick(
-    'Preview · Material 3 Expressive',
-    '预览 · Material 3 Expressive',
-    '預覽 · Material 3 Expressive',
-  );
+  String get previewHeader => _pick('Live preview', '实时预览', '即時預覽');
   String get previewHint => _pick(
     'Changes update live · Tap for full-screen preview',
     '调整下方设置，预览会实时更新 · 点按可全屏查看',
@@ -34,23 +30,23 @@ class ThemeStrings {
   );
   String get previewFullscreenTitle =>
       _pick('Full-screen preview', '全屏预览', '全螢幕預覽');
-  String get previewConnected => _pick('Connected', '工作中', '工作中');
-  String get previewBadge => _pick('MASQUE', 'Built-in', 'Built-in');
+  String get previewConnected => _pick('Connected', '已连接', '已連線');
+  String get previewBadge => _pick('MASQUE', 'MASQUE', 'MASQUE');
   String get previewReady => _pick('Theme active', '主题已生效', '主題已生效');
   String get previewClose => _pick('Close', '关闭', '關閉');
 
-  // 2x4 Category Grid matching SukiSU-Nova
+  // 2x3 Category Grid
   String get categoryColors => _pick('Colors', '颜色', '顏色');
   String get categoryColorsSummary => _pick(
-    'Monet, accent color & palette style',
-    'Monet、强调色与配色风格',
-    'Monet、強調色與配色風格',
+    'Color mode, accent color & palette style',
+    '深浅模式、强调色与配色风格',
+    '深淺模式、強調色與配色風格',
   );
   String get categoryBackground => _pick('Background', '背景', '背景');
   String get categoryBackgroundSummary => _pick(
-    'Custom wallpaper, blur, dim & ambient glow',
-    '自定义背景图、模糊度、明暗遮罩与氛围渐变',
-    '自訂背景圖、模糊度、明暗遮罩與氛圍漸層',
+    'Custom wallpaper, crop, blur, dim & ambient glow',
+    '自定义背景图、裁切构图、模糊度、明暗遮罩与氛围渐变',
+    '自訂背景圖、裁切構圖、模糊度、明暗遮罩與氛圍漸層',
   );
   String get categoryCards => _pick('Cards', '卡片样式', '卡片樣式');
   String get categoryCardsSummary => _pick(
@@ -58,11 +54,11 @@ class ThemeStrings {
     '卡片透明度、圆角风格与无边框色块质感',
     '卡片透明度、圓角風格與無邊框色塊質感',
   );
-  String get categoryHome => _pick('Home', '首页卡片', '首頁卡片');
+  String get categoryHome => _pick('Home', '首页外观', '首頁外觀');
   String get categoryHomeSummary => _pick(
-    'Custom home title & hero card decoration',
-    '自定义主页标题与状态卡片装饰',
-    '自訂主頁標題與狀態卡片裝飾',
+    'Custom title, card wallpaper & card decoration',
+    '自定义主页标题、卡片背景图与装饰效果',
+    '自訂主頁標題、卡片背景圖與裝飾效果',
   );
   String get categoryNavigation => _pick('Bottom bar', '底栏导航', '底欄導覽');
   String get categoryNavigationSummary => _pick(
@@ -70,20 +66,11 @@ class ThemeStrings {
     '悬浮胶囊底栏、毛玻璃模糊与角标显示',
     '懸浮膠囊底欄、毛玻璃模糊與角標顯示',
   );
-  String get categoryDisplay => _pick('Display', '界面细节', '介面細節');
-  String get categoryDisplaySummary =>
-      _pick('Interface text & density scaling', '界面字号与显示缩放比例', '介面字號與顯示縮放比例');
-  String get categoryPresets => _pick('Presets', '快速预设', '快速預設');
-  String get categoryPresetsSummary => _pick(
-    'One-tap curated SukiSU-Nova style themes',
-    '一键应用精选 SukiSU-Nova 风格主题方案',
-    '一鍵套用精選 SukiSU-Nova 風格主題方案',
-  );
-  String get categoryPackage => _pick('Theme pack', '主题包', '主題包');
+  String get categoryPackage => _pick('More & Pack', '缩放与主题包', '縮放與主題包');
   String get categoryPackageSummary => _pick(
-    'Export, import JSON theme or reset to default',
-    '导出或导入主题配置 JSON，或恢复默认设置',
-    '匯出或匯入主題設定 JSON，或恢復預設設定',
+    'Interface scale, JSON import/export & reset',
+    '界面缩放、主题配置导入导出与恢复默认',
+    '介面縮放、主題設定匯入匯出與恢復預設',
   );
 
   // Color modes
@@ -101,11 +88,11 @@ class ThemeStrings {
     '選擇三色系預設或自訂 HEX 色值',
   );
   String get defaultColor => _pick('Default', '默认', '預設');
-  String get customColor => _pick('Custom HEX', '自定义配色', '自訂配色');
+  String get customColor => _pick('Custom color', '自定义配色', '自訂配色');
   String get customColorSubtitle => _pick(
-    'Set an exact HEX color seed',
-    '输入精确的 HEX 十六进制色值',
-    '輸入精確的 HEX 十六進位色值',
+    'Fine-tune with RGB sliders or HEX value',
+    '通过 RGB 滑块或 HEX 色值自定义主题色',
+    '透過 RGB 滑桿或 HEX 色值自訂主題色',
   );
   String get customColorDialogTitle =>
       _pick('Custom seed color', '自定义主题色', '自訂主題色');
@@ -121,51 +108,15 @@ class ThemeStrings {
 
   String get paletteStyleTitle => _pick('Palette style', '色彩风格', '色彩風格');
   String paletteStyleLabel(ThemePaletteStyle style) => switch (style) {
-    ThemePaletteStyle.tonalSpot => _pick(
-      'TonalSpot',
-      'TonalSpot · 柔和',
-      'TonalSpot · 柔和',
-    ),
-    ThemePaletteStyle.vibrant => _pick(
-      'Vibrant',
-      'Vibrant · 鲜明',
-      'Vibrant · 鮮明',
-    ),
-    ThemePaletteStyle.expressive => _pick(
-      'Expressive',
-      'Expressive · 表现力',
-      'Expressive · 表現力',
-    ),
-    ThemePaletteStyle.neutral => _pick(
-      'Neutral',
-      'Neutral · 中性',
-      'Neutral · 中性',
-    ),
-    ThemePaletteStyle.monochrome => _pick(
-      'Monochrome',
-      'Monochrome · 单色',
-      'Monochrome · 單色',
-    ),
-    ThemePaletteStyle.rainbow => _pick(
-      'Rainbow',
-      'Rainbow · 彩虹',
-      'Rainbow · 彩虹',
-    ),
-    ThemePaletteStyle.fidelity => _pick(
-      'Fidelity',
-      'Fidelity · 保真',
-      'Fidelity · 保真',
-    ),
-    ThemePaletteStyle.content => _pick(
-      'Content',
-      'Content · 内容',
-      'Content · 內容',
-    ),
-    ThemePaletteStyle.fruitSalad => _pick(
-      'FruitSalad',
-      'FruitSalad · 撞色',
-      'FruitSalad · 撞色',
-    ),
+    ThemePaletteStyle.tonalSpot => _pick('TonalSpot', '柔和色调', '柔和色調'),
+    ThemePaletteStyle.vibrant => _pick('Vibrant', '鲜明活力', '鮮明活力'),
+    ThemePaletteStyle.expressive => _pick('Expressive', '表现力', '表現力'),
+    ThemePaletteStyle.neutral => _pick('Neutral', '中性极简', '中性極簡'),
+    ThemePaletteStyle.monochrome => _pick('Monochrome', '单色黑白', '單色黑白'),
+    ThemePaletteStyle.rainbow => _pick('Rainbow', '多彩彩虹', '多彩彩虹'),
+    ThemePaletteStyle.fidelity => _pick('Fidelity', '高保真', '高保真'),
+    ThemePaletteStyle.content => _pick('Content', '内容自适应', '內容自適應'),
+    ThemePaletteStyle.fruitSalad => _pick('FruitSalad', '撞色风格', '撞色風格'),
   };
 
   // Custom Background Image
@@ -183,14 +134,14 @@ class ThemeStrings {
   String get cropDialogTitle =>
       _pick('Crop & frame image', '裁切与调整构图', '裁切與調整構圖');
   String get cropDialogHint => _pick(
-    'Drag to reposition and slide to zoom',
-    '拖动画面调整位置，滑动下方滑块缩放比例',
-    '拖曳畫面調整位置，滑動下方滑桿縮放比例',
+    'Drag or pinch to frame, or use the zoom slider below',
+    '拖动或双指缩放调整画面，也可滑动下方滑块精确缩放',
+    '拖曳或雙指縮放調整畫面，也可滑動下方滑桿精確縮放',
   );
   String get cropZoomLabel => _pick('Zoom', '缩放', '縮放');
   String get cropResetLabel => _pick('Reset', '重置', '重設');
   String get homeCardBgTitle =>
-      _pick('Home card background image', '首页卡片背景图', '首頁卡片背景圖');
+      _pick('Card background image', '卡片背景图片', '卡片背景圖片');
   String get homeCardBgNotSet => _pick(
     'Not set · Using theme accent color',
     '未设置 · 当前使用主题强调色',
@@ -234,9 +185,9 @@ class ThemeStrings {
   String get borderlessCardsTitle =>
       _pick('Borderless tonal cards', '无边框色块卡片', '無邊框色塊卡片');
   String get borderlessCardsSubtitle => _pick(
-    'Use SukiSU-Nova style borderless tonal surfaces',
-    '隐藏细边框，采用 SukiSU-Nova 风格纯色层级卡片',
-    '隱藏細邊框，採用 SukiSU-Nova 風格純色層級卡片',
+    'Hide hairline borders and use clean tonal card surfaces',
+    '隐藏细边框，采用柔和的纯色层级卡片质感',
+    '隱藏細邊框，採用柔和的純色層級卡片質感',
   );
 
   // Home
@@ -248,11 +199,11 @@ class ThemeStrings {
     '留空則顯示 AetherLink',
   );
   String get heroDecorationTitle =>
-      _pick('Hero card concentric rings', '状态卡片同心圆装饰', '狀態卡片同心圓裝飾');
+      _pick('Card concentric rings', '卡片同心圆装饰', '卡片同心圓裝飾');
   String get heroDecorationSubtitle => _pick(
-    'Show SukiSU-Nova concentric ring artwork on hero cards',
-    '在 Expressive 主题与关于卡片右侧显示同心圆装饰图案',
-    '在 Expressive 主題與關於卡片右側顯示同心圓裝飾圖案',
+    'Show concentric ring artwork on the header card',
+    '在顶部卡片右侧显示柔和的同心圆装饰图案',
+    '在頂部卡片右側顯示柔和的同心圓裝飾圖案',
   );
 
   // Navigation / Bottom Bar
@@ -260,8 +211,8 @@ class ThemeStrings {
       _pick('Floating capsule bottom bar', '悬浮胶囊底部导航栏', '懸浮膠囊底部導覽列');
   String get floatingBarSubtitle => _pick(
     'Active tab expands into a primary pill; inactive tabs show icons',
-    '选中项展开为主色胶囊，未选中项仅显示图标（与 SukiSU-Nova 一致）',
-    '選中項展開為主色膠囊，未選中項僅顯示圖示（與 SukiSU-Nova 一致）',
+    '选中项展开为主色胶囊，未选中项仅显示图标',
+    '選中項展開為主色膠囊，未選中項僅顯示圖示',
   );
   String get floatingBarBlurTitle =>
       _pick('Floating bar blur', '悬浮栏毛玻璃效果', '懸浮列毛玻璃效果');
@@ -272,46 +223,14 @@ class ThemeStrings {
   );
   String get navBadgeTitle => _pick('Navigation badges', '底栏计数角标', '底欄計數角標');
   String get navBadgeSubtitle => _pick(
-    'Show subtle badge count on Profiles tab in floating bar',
-    '在悬浮底栏的配置页图标上显示数量角标',
-    '在懸浮底欄的設定頁圖示上顯示數量角標',
+    'Show profile count badge on the floating bar',
+    '在悬浮底栏的配置文件图标上显示数量角标',
+    '在懸浮底欄的設定檔圖示上顯示數量角標',
   );
 
-  // Display
+  // Display & Theme package
   String get pageScaleTitle => _pick('Interface scale', '界面缩放', '介面縮放');
 
-  // Presets
-  String get presetApplied => _pick('Preset applied', '已应用预设主题', '已套用預設主題');
-  String get presetNovaWarm =>
-      _pick('Nova Warm Peach', 'SukiSU 暖杏暗夜', 'SukiSU 暖杏暗夜');
-  String get presetNovaWarmDesc => _pick(
-    'Warm peach accent, tonal borderless cards & floating capsule bar',
-    '暖杏强调色、无边框色块卡片与悬浮胶囊底栏',
-    '暖杏強調色、無邊框色塊卡片與懸浮膠囊底欄',
-  );
-  String get presetAmoledEmerald =>
-      _pick('AMOLED Emerald', 'AMOLED 纯黑翠绿', 'AMOLED 純黑翠綠');
-  String get presetAmoledEmeraldDesc => _pick(
-    'True black OLED canvas with vibrant emerald accent',
-    '纯黑省电背景搭配鲜明翠绿强调色',
-    '純黑省電背景搭配鮮明翠綠強調色',
-  );
-  String get presetOceanExpressive =>
-      _pick('Ocean Expressive', '深海表现力蓝', '深海表現力藍');
-  String get presetOceanExpressiveDesc => _pick(
-    'Expressive blue palette with ambient gradient wash',
-    '表现力蓝配色叠加柔和氛围渐变',
-    '表現力藍配色疊加柔和氛圍漸層',
-  );
-  String get presetSakuraGlass =>
-      _pick('Sakura Translucent', '樱粉半透质感', '櫻粉半透質感');
-  String get presetSakuraGlassDesc => _pick(
-    'Sakura pink accent with translucent cards & frosted floating bar',
-    '樱粉色主题、半透明卡片与毛玻璃悬浮底栏',
-    '櫻粉色主題、半透明卡片與毛玻璃懸浮底欄',
-  );
-
-  // Theme package
   String get exportThemeTitle => _pick('Export theme JSON', '导出主题配置', '匯出主題設定');
   String get exportThemeSubtitle => _pick(
     'Copy current theme settings as JSON to clipboard',
@@ -352,23 +271,22 @@ class ThemeStrings {
 
   // Proxy auto-configure, stability & usage guide
   String get proxyAutoTitle =>
-      _pick('Smart auto-configuration', '智能自动配置与连接优化', '智慧自動設定與連線最佳化');
-  String get proxyAutoActiveBadge =>
-      _pick('Auto (Default)', '自动模式（默认）', '自動模式（預設）');
+      _pick('Auto configuration', '自动配置（默认）', '自動設定（預設）');
+  String get proxyAutoActiveBadge => _pick('Auto', '自动模式', '自動模式');
   String get proxyAutoCustomBadge => _pick('Custom', '已自定义', '已自訂');
   String get proxyAutoSubtitle => _pick(
-    'Uses HTTP/3 + HTTP/2 auto fallback, smart IPv4/IPv6 routing, encrypted remote DNS, and safe local SOCKS5/HTTP listeners for maximum stability.',
-    '默认启用自动协议回退（HTTP/3 优先、弱网自动切 HTTP/2）、智能双栈选路、防泄露远端 DNS 及本机安全回环代理，兼顾速度与长连接稳定性。',
-    '預設啟用自動協定回退（HTTP/3 優先、弱網自動切 HTTP/2）、智慧雙棧選路、防洩漏遠端 DNS 及本機安全回環代理，兼顧速度與長連線穩定性。',
+    'Uses HTTP/3 with automatic HTTP/2 fallback, smart IPv4/IPv6 selection, encrypted remote DNS, and safe local SOCKS5/HTTP listeners for stable connections.',
+    '默认启用自动协议回退（HTTP/3 优先，弱网自动切 HTTP/2）、智能 IPv4/IPv6 选路、防泄露远端 DNS 与本机安全回环监听，保障连接稳定。',
+    '預設啟用自動協定回退（HTTP/3 優先，弱網自動切 HTTP/2）、智慧 IPv4/IPv6 選路、防洩漏遠端 DNS 與本機安全回環監聽，保障連線穩定。',
   );
   String get proxyAutoButton =>
-      _pick('Apply auto-config (Recommended)', '一键自动配置（推荐）', '一鍵自動設定（推薦）');
+      _pick('Auto configure (Recommended)', '自动配置（推荐）', '自動設定（推薦）');
   String get proxyAutoAlreadyOptimal =>
-      _pick('Already on recommended auto-config', '当前已是最佳自动配置', '目前已是最佳自動設定');
+      _pick('Auto configuration active', '当前已启用自动配置', '目前已啟用自動設定');
   String get proxyAutoApplied => _pick(
     'Recommended stable proxy & connection settings applied',
-    '已应用推荐的自动代理与高稳定性连接配置',
-    '已套用推薦的自動代理與高穩定性連線設定',
+    '已恢复推荐的自动代理与高稳定性连接配置',
+    '已恢復推薦的自動代理與高穩定性連線設定',
   );
   String get proxyGuideTitle =>
       _pick('How to use proxy & outputs', '功能使用说明', '功能使用說明');

@@ -17,16 +17,7 @@ import '../widgets/controller_selector.dart';
 import '../widgets/theme_image_crop_dialog.dart';
 import '../widgets/tv_text_input.dart';
 
-enum _ThemeCategory {
-  colors,
-  background,
-  cards,
-  home,
-  navigation,
-  display,
-  presets,
-  package,
-}
+enum _ThemeCategory { colors, background, cards, home, navigation, package }
 
 typedef _ThemeView = ({
   ThemePreference theme,
@@ -604,17 +595,6 @@ class _ThemeCustomizationScreenState extends State<ThemeCustomizationScreen> {
     _showSnack(ts.resetDone);
   }
 
-  Future<void> _applyPreset(
-    ThemeStrings ts, {
-    required ThemePreference mode,
-    required ThemeCustomization custom,
-  }) async {
-    _homeTitleController.text = custom.customHomeTitle;
-    await controller.setTheme(mode);
-    await controller.setThemeCustomization(custom);
-    _showSnack(ts.presetApplied);
-  }
-
   String _modeLabel(ThemeStrings ts, ThemePreference theme, bool amoled) {
     if (theme == ThemePreference.dark && amoled) return ts.modeAmoled;
     return switch (theme) {
@@ -679,16 +659,6 @@ class _ThemeCustomizationScreenState extends State<ThemeCustomizationScreen> {
                   view.custom,
                 ),
                 _ThemeCategory.navigation => _buildNavigationSection(
-                  context,
-                  ts,
-                  view.custom,
-                ),
-                _ThemeCategory.display => _buildDisplaySection(
-                  context,
-                  ts,
-                  view.custom,
-                ),
-                _ThemeCategory.presets => _buildPresetsSection(
                   context,
                   ts,
                   view.custom,
@@ -1173,7 +1143,7 @@ class _ThemeCustomizationScreenState extends State<ThemeCustomizationScreen> {
     );
   }
 
-  Widget _buildDisplaySection(
+  Widget _buildPackageSection(
     BuildContext context,
     ThemeStrings ts,
     ThemeCustomization custom,
@@ -1183,8 +1153,8 @@ class _ThemeCustomizationScreenState extends State<ThemeCustomizationScreen> {
       children: <Widget>[
         _CategoryHeaderTile(
           icon: LucideIcons.slidersHorizontal,
-          title: ts.categoryDisplay,
-          subtitle: ts.categoryDisplaySummary,
+          title: ts.categoryPackage,
+          subtitle: ts.categoryPackageSummary,
         ),
         _SliderTile(
           icon: LucideIcons.zoomIn,
@@ -1211,119 +1181,6 @@ class _ThemeCustomizationScreenState extends State<ThemeCustomizationScreen> {
                 ),
             ],
           ),
-        ),
-      ],
-    );
-  }
-
-  Widget _buildPresetsSection(
-    BuildContext context,
-    ThemeStrings ts,
-    ThemeCustomization current,
-  ) {
-    return _TonalSegmentedColumn(
-      children: <Widget>[
-        _CategoryHeaderTile(
-          icon: LucideIcons.sparkles,
-          title: ts.categoryPresets,
-          subtitle: ts.categoryPresetsSummary,
-        ),
-        _PresetTile(
-          title: ts.presetNovaWarm,
-          subtitle: ts.presetNovaWarmDesc,
-          seedColor: const Color(0xFFFF9800),
-          onTap: () => unawaited(
-            _applyPreset(
-              ts,
-              mode: ThemePreference.dark,
-              custom: current.copyWith(
-                amoledDark: false,
-                seedColorArgb: 0xFFFF9800,
-                paletteStyle: ThemePaletteStyle.tonalSpot,
-                cardRadius: ThemeCardRadius.expressive,
-                borderlessCards: true,
-                floatingBottomBar: true,
-                floatingBottomBarBlur: true,
-              ),
-            ),
-          ),
-        ),
-        _PresetTile(
-          title: ts.presetAmoledEmerald,
-          subtitle: ts.presetAmoledEmeraldDesc,
-          seedColor: const Color(0xFF009688),
-          onTap: () => unawaited(
-            _applyPreset(
-              ts,
-              mode: ThemePreference.dark,
-              custom: current.copyWith(
-                amoledDark: true,
-                seedColorArgb: 0xFF009688,
-                paletteStyle: ThemePaletteStyle.vibrant,
-                cardRadius: ThemeCardRadius.expressive,
-                borderlessCards: true,
-                floatingBottomBar: true,
-                floatingBottomBarBlur: true,
-              ),
-            ),
-          ),
-        ),
-        _PresetTile(
-          title: ts.presetOceanExpressive,
-          subtitle: ts.presetOceanExpressiveDesc,
-          seedColor: const Color(0xFF2196F3),
-          onTap: () => unawaited(
-            _applyPreset(
-              ts,
-              mode: ThemePreference.system,
-              custom: current.copyWith(
-                amoledDark: false,
-                seedColorArgb: 0xFF2196F3,
-                paletteStyle: ThemePaletteStyle.expressive,
-                ambientBackground: true,
-                cardRadius: ThemeCardRadius.expressive,
-                borderlessCards: true,
-                floatingBottomBar: true,
-              ),
-            ),
-          ),
-        ),
-        _PresetTile(
-          title: ts.presetSakuraGlass,
-          subtitle: ts.presetSakuraGlassDesc,
-          seedColor: const Color(0xFFFF9CA8),
-          onTap: () => unawaited(
-            _applyPreset(
-              ts,
-              mode: ThemePreference.dark,
-              custom: current.copyWith(
-                amoledDark: false,
-                seedColorArgb: 0xFFFF9CA8,
-                paletteStyle: ThemePaletteStyle.tonalSpot,
-                cardOpacity: 0.78,
-                cardRadius: ThemeCardRadius.expressive,
-                borderlessCards: true,
-                floatingBottomBar: true,
-                floatingBottomBarBlur: true,
-              ),
-            ),
-          ),
-        ),
-      ],
-    );
-  }
-
-  Widget _buildPackageSection(
-    BuildContext context,
-    ThemeStrings ts,
-    ThemeCustomization custom,
-  ) {
-    return _TonalSegmentedColumn(
-      children: <Widget>[
-        _CategoryHeaderTile(
-          icon: LucideIcons.package,
-          title: ts.categoryPackage,
-          subtitle: ts.categoryPackageSummary,
         ),
         _TonalActionTile(
           icon: LucideIcons.copy,
@@ -1798,12 +1655,10 @@ class _SukiCategoryGrid extends StatelessWidget {
         ts.categoryNavigation,
       ),
       (
-        _ThemeCategory.display,
+        _ThemeCategory.package,
         LucideIcons.slidersHorizontal,
-        ts.categoryDisplay,
+        ts.categoryPackage,
       ),
-      (_ThemeCategory.presets, LucideIcons.sparkles, ts.categoryPresets),
-      (_ThemeCategory.package, LucideIcons.palette, ts.categoryPackage),
     ];
 
     Widget buildRow(List<(_ThemeCategory, IconData, String)> row) {
@@ -1833,9 +1688,9 @@ class _SukiCategoryGrid extends StatelessWidget {
       ),
       child: Column(
         children: <Widget>[
-          buildRow(items.sublist(0, 4)),
+          buildRow(items.sublist(0, 3)),
           const SizedBox(height: 6),
-          buildRow(items.sublist(4, 8)),
+          buildRow(items.sublist(3, 6)),
         ],
       ),
     );
@@ -2413,64 +2268,6 @@ class _BackgroundThumbnail extends StatelessWidget {
               errorBuilder: (_, _, _) =>
                   Icon(LucideIcons.imageOff, size: 22, color: scheme.error),
             ),
-    );
-  }
-}
-
-class _PresetTile extends StatelessWidget {
-  const _PresetTile({
-    required this.title,
-    required this.subtitle,
-    required this.seedColor,
-    required this.onTap,
-  });
-
-  final String title;
-  final String subtitle;
-  final Color seedColor;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final scheme = theme.colorScheme;
-    return InkWell(
-      onTap: onTap,
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-        child: Row(
-          children: <Widget>[
-            _ThreeToneSwatchCircle(
-              seedColor: seedColor,
-              isDark: scheme.brightness == Brightness.dark,
-              paletteStyle: ThemePaletteStyle.tonalSpot,
-              size: 40,
-              selected: false,
-            ),
-            const SizedBox(width: 14),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: <Widget>[
-                  Text(title, style: theme.textTheme.titleSmall),
-                  const SizedBox(height: 2),
-                  Text(
-                    subtitle,
-                    style: theme.textTheme.bodySmall?.copyWith(
-                      color: scheme.onSurfaceVariant,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            Icon(
-              LucideIcons.chevronRight,
-              size: 18,
-              color: scheme.onSurfaceVariant,
-            ),
-          ],
-        ),
-      ),
     );
   }
 }
