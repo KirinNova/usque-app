@@ -1,7 +1,10 @@
 // Application-level settings for the Runner target.
 
 // The application's name. This is also the default Flutter window title.
-PRODUCT_NAME = AetherLink
+// The macOS runner, its maintenance helper and the updater journal all key
+// off this bundle name, so it keeps the historical value while the Android app
+// and the in-app strings carry the AetherLink brand.
+PRODUCT_NAME = Usque
 
 // Unified reverse-DNS identifier across every supported platform.
 PRODUCT_BUNDLE_IDENTIFIER = io.github.kirinnova.aetherlink

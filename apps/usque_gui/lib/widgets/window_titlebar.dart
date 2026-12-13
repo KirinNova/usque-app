@@ -66,11 +66,15 @@ class WindowTitleBar extends StatelessWidget {
                           children: <Widget>[
                             const UsqueLogo(size: 17),
                             const SizedBox(width: 9),
-                            Text(
-                              strings.get('app_name'),
-                              style: theme.textTheme.labelMedium?.copyWith(
-                                color: theme.colorScheme.onSurfaceVariant,
-                                letterSpacing: 0.4,
+                            Flexible(
+                              child: Text(
+                                strings.get('app_name'),
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: theme.textTheme.labelMedium?.copyWith(
+                                  color: theme.colorScheme.onSurfaceVariant,
+                                  letterSpacing: 0.4,
+                                ),
                               ),
                             ),
                             const SizedBox(width: 10),

@@ -30,17 +30,29 @@ class HomePhoneHeader extends StatelessWidget {
     final theme = Theme.of(context);
     return Row(
       children: [
-        Semantics(
-          label: 'AetherLink',
-          header: true,
-          excludeSemantics: true,
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              const UsqueLogo(size: 40),
-              const SizedBox(width: UsqueSpace.s),
-              Text('AetherLink', style: theme.textTheme.titleLarge),
-            ],
+        // The brand owns the left edge, the account chip the right one. A
+        // longer product name must shrink here instead of overflowing on a
+        // narrow phone or at large text scales.
+        Flexible(
+          child: Semantics(
+            label: 'AetherLink',
+            header: true,
+            excludeSemantics: true,
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const UsqueLogo(size: 40),
+                const SizedBox(width: UsqueSpace.s),
+                Flexible(
+                  child: Text(
+                    'AetherLink',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: theme.textTheme.titleLarge,
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
         const SizedBox(width: UsqueSpace.m),

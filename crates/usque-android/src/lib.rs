@@ -487,7 +487,9 @@ pub extern "system" fn Java_io_github_kirinnova_aetherlink_NativeEngine_nativeNo
 }
 
 #[unsafe(no_mangle)]
-pub extern "system" fn Java_io_github_kirinnova_aetherlink_NativeEngine_nativeReconfigure<'local>(
+pub extern "system" fn Java_io_github_kirinnova_aetherlink_NativeEngine_nativeReconfigure<
+    'local,
+>(
     mut environment: EnvUnowned<'local>,
     _class: JClass<'local>,
     profile_json: JString<'local>,
