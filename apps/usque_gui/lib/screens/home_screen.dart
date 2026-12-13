@@ -5,6 +5,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import '../core/app_strings.dart';
 import '../core/usque_theme.dart';
 import '../models/app_models.dart';
+import '../models/theme_customization.dart';
 import '../state/app_controller.dart';
 import '../widgets/common.dart';
 import '../widgets/controller_selector.dart';
@@ -15,6 +16,7 @@ import '../widgets/home/home_phone.dart';
 import '../widgets/home/home_traffic.dart';
 import '../widgets/home_desktop_controls.dart';
 import '../widgets/setup_handoff.dart';
+import '../widgets/theme_image_crop_dialog.dart';
 import 'chain_proxy_screen.dart';
 import 'diagnostics_screen.dart';
 
@@ -202,7 +204,8 @@ class _DesktopHome extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   Expanded(
-                    child: Panel(
+                    child: _DesktopHeroCard(
+                      controller: controller,
                       padding: heroPadding,
                       child: HomeConnectionHero(
                         controller: controller,
@@ -240,7 +243,8 @@ class _DesktopHome extends StatelessWidget {
         maxLastExtent: _maxTrafficExtent,
         children: [
           ...header,
-          Panel(
+          _DesktopHeroCard(
+            controller: controller,
             padding: heroPadding,
             child: HomeConnectionHero(
               controller: controller,
@@ -368,4 +372,46 @@ class _ErrorSlot extends StatelessWidget {
       ),
     );
   }
+}
+
+class _DesktopHeroCard extends StatelessWidget {
+  const _DesktopHeroCard({
+    required this.controller,
+    required this.padding,
+    required this.child,
+  });
+
+  final AppController controller;
+  final EdgeInsetsGeometry padding;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => ControllerSelector<ThemeCustomization>(
+    controller: controller,
+    active: (app) => app.section == AppSection.home,
+    selector: (app) => app.themeCustomization,
+    builder: (context, custom) {
+      if (!custom.hasHomeCardImage) {
+        return Panel(padding: padding, child: child);
+      }
+      return Panel(
+        padding: EdgeInsets.zero,
+        child: Stack(
+          children: <Widget>[
+            Positioned.fill(
+              child: CroppedThemeImage(
+                path: custom.homeCardImagePath,
+                cropX: custom.homeCardCropX,
+                cropY: custom.homeCardCropY,
+                cropScale: custom.homeCardCropScale,
+                quarterTurns: custom.homeCardQuarterTurns,
+                dim: 0.45,
+              ),
+            ),
+            Padding(padding: padding, child: child),
+          ],
+        ),
+      );
+    },
+  );
 }

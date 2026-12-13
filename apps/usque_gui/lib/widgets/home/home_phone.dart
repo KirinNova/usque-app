@@ -8,11 +8,13 @@ import '../../core/chain_scope_presentation.dart';
 import '../../core/chain_strings.dart';
 import '../../core/usque_theme.dart';
 import '../../models/app_models.dart';
+import '../../models/theme_customization.dart';
 import '../../state/app_controller.dart';
 import '../chain_exit_summary.dart';
 import '../chain_source_icon.dart';
 import '../common.dart';
 import '../controller_selector.dart';
+import '../theme_image_crop_dialog.dart';
 import '../usque_logo.dart';
 import 'home_details.dart';
 import 'home_endpoint_subscription.dart';
@@ -34,30 +36,50 @@ class HomePhoneHeader extends StatelessWidget {
         // longer product name must shrink here instead of overflowing on a
         // narrow phone or at large text scales.
         Flexible(
-          child: ControllerSelector<String>(
+          child: ControllerSelector<ThemeCustomization>(
             controller: controller,
             active: (app) => app.section == AppSection.home,
-            selector: (app) => app.themeCustomization.effectiveHomeTitle,
-            builder: (context, homeTitle) => Semantics(
-              label: homeTitle,
-              header: true,
-              excludeSemantics: true,
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  const UsqueLogo(size: 40),
-                  const SizedBox(width: UsqueSpace.s),
-                  Flexible(
-                    child: Text(
-                      homeTitle,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: theme.textTheme.titleLarge,
+            selector: (app) => app.themeCustomization,
+            builder: (context, custom) {
+              final homeTitle = custom.effectiveHomeTitle;
+              return Semantics(
+                label: homeTitle,
+                header: true,
+                excludeSemantics: true,
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    if (custom.hasCustomIcon)
+                      ClipOval(
+                        child: SizedBox(
+                          width: 40,
+                          height: 40,
+                          child: CroppedThemeImage(
+                            path: custom.customIconImagePath,
+                            cropX: custom.customIconCropX,
+                            cropY: custom.customIconCropY,
+                            cropScale: custom.customIconCropScale,
+                            quarterTurns: custom.customIconQuarterTurns,
+                          ),
+                        ),
+                      )
+                    else
+                      const UsqueLogo(size: 40),
+                    const SizedBox(width: UsqueSpace.s),
+                    Flexible(
+                      child: Text(
+                        homeTitle,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: theme.textTheme.titleLarge?.copyWith(
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
                     ),
-                  ),
-                ],
-              ),
-            ),
+                  ],
+                ),
+              );
+            },
           ),
         ),
         const SizedBox(width: UsqueSpace.m),

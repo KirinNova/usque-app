@@ -7,6 +7,7 @@ import '../../core/connection_presentation.dart';
 import '../../core/usque_motion.dart';
 import '../../core/usque_theme.dart';
 import '../../models/app_models.dart';
+import '../../models/theme_customization.dart';
 import '../../state/app_controller.dart';
 import '../common.dart';
 import '../connection_ring.dart';
@@ -15,6 +16,7 @@ import '../country_flag.dart';
 import '../live_duration.dart';
 import '../profile_identity_dialog.dart';
 import '../setup_handoff.dart';
+import '../theme_image_crop_dialog.dart';
 import 'home_details.dart';
 import 'home_endpoint_subscription.dart';
 import 'home_scenario.dart';
@@ -34,6 +36,7 @@ typedef _HeroView = ({
   String gateStage,
   bool chainProfile,
   bool gateServer,
+  ThemeCustomization themeCustomization,
 });
 
 _HeroView _heroView(AppController controller) => (
@@ -53,6 +56,7 @@ _HeroView _heroView(AppController controller) => (
   gateStage: controller.snapshot.vpnGate.stage,
   chainProfile: controller.snapshot.chainExit.currentProfile != null,
   gateServer: controller.snapshot.vpnGate.server != null,
+  themeCustomization: controller.themeCustomization,
 );
 
 /// The connection control and the one overall status beside or under it.
@@ -186,21 +190,123 @@ class HomeConnectionHero extends StatelessWidget {
         : null;
 
     if (compact) {
+      final custom = view.themeCustomization;
+      final tokens = UsqueTokens.of(context);
+      final scheme = theme.colorScheme;
+      final hasCardImage = custom.hasHomeCardImage;
+      final heroBg = hasCardImage
+          ? scheme.surfaceContainerHigh
+          : scheme.primaryContainer;
+      final heroTextColor = hasCardImage
+          ? Colors.white
+          : scheme.onPrimaryContainer;
+      final heroSubtextColor = hasCardImage
+          ? Colors.white.withValues(alpha: 0.86)
+          : scheme.onPrimaryContainer.withValues(alpha: 0.78);
+      final badgeBg = hasCardImage
+          ? Colors.black.withValues(alpha: 0.42)
+          : scheme.onPrimaryContainer.withValues(alpha: 0.14);
+      final heroRadius = BorderRadius.circular(
+        (tokens.cardRadius + 8).clamp(18.0, 30.0),
+      );
+      final heroHeadline = _StatusHeadline(
+        status: status,
+        statusKey: ValueKey(
+          chainStatus.drivesHome ? chainStatus.labelKey : view.phase,
+        ),
+        color: presentation.indicatorColor(tokens, scheme),
+        centered: true,
+        style: theme.textTheme.headlineSmall?.copyWith(
+          color: heroTextColor,
+          fontWeight: FontWeight.w700,
+        ),
+      );
+      final protocolTag = view.chainEnabled ? 'WARP Chain' : 'MASQUE';
       return LayoutBuilder(
         key: const ValueKey('mobile-connection-section'),
         builder: (context, constraints) {
-          final size = (constraints.maxWidth * 0.54).clamp(180.0, 228.0);
+          final size = (constraints.maxWidth * 0.44).clamp(152.0, 184.0);
           return Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Center(child: ring(size)),
-              const SizedBox(height: UsqueSpace.m),
-              headline,
-              // A failure is explained by the banner below, not a location.
-              if (!error) ...[
-                const SizedBox(height: UsqueSpace.xs - 2),
-                _CompactSessionLine(controller: controller),
-              ],
+              Material(
+                key: const ValueKey('home-hero-expressive-card'),
+                color: heroBg,
+                shape: RoundedRectangleBorder(
+                  borderRadius: heroRadius,
+                  side: tokens.borderlessCards
+                      ? BorderSide.none
+                      : BorderSide(
+                          color: scheme.primary.withValues(alpha: 0.22),
+                        ),
+                ),
+                clipBehavior: Clip.antiAlias,
+                child: Stack(
+                  children: <Widget>[
+                    if (hasCardImage)
+                      Positioned.fill(
+                        child: CroppedThemeImage(
+                          path: custom.homeCardImagePath,
+                          cropX: custom.homeCardCropX,
+                          cropY: custom.homeCardCropY,
+                          cropScale: custom.homeCardCropScale,
+                          quarterTurns: custom.homeCardQuarterTurns,
+                          dim: 0.36,
+                        ),
+                      ),
+                    if (custom.showHomeHeroDecoration)
+                      Positioned.fill(
+                        child: IgnorePointer(
+                          child: CustomPaint(
+                            painter: ConcentricRingsPainter(
+                              color: heroTextColor.withValues(alpha: 0.18),
+                            ),
+                          ),
+                        ),
+                      ),
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(20, 16, 20, 20),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: <Widget>[
+                          Align(
+                            alignment: AlignmentDirectional.centerStart,
+                            child: Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 10,
+                                vertical: 4,
+                              ),
+                              decoration: BoxDecoration(
+                                color: badgeBg,
+                                borderRadius: BorderRadius.circular(8),
+                              ),
+                              child: Text(
+                                protocolTag,
+                                style: theme.textTheme.labelSmall?.copyWith(
+                                  color: heroTextColor,
+                                  fontWeight: FontWeight.w700,
+                                  letterSpacing: 0.2,
+                                ),
+                              ),
+                            ),
+                          ),
+                          const SizedBox(height: UsqueSpace.s),
+                          Center(child: ring(size)),
+                          const SizedBox(height: UsqueSpace.m),
+                          heroHeadline,
+                          if (!error) ...[
+                            const SizedBox(height: UsqueSpace.xs - 2),
+                            _CompactSessionLine(
+                              controller: controller,
+                              textColor: heroSubtextColor,
+                            ),
+                          ],
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
               const SizedBox(height: UsqueSpace.m),
               ?banner,
               if (retry != null) ...[
@@ -620,8 +726,9 @@ class HomeProtectionLine extends StatelessWidget {
 /// The exit and session clock under the phone status, or a quiet waiting
 /// line that holds the same place while disconnected.
 class _CompactSessionLine extends StatelessWidget {
-  const _CompactSessionLine({required this.controller});
+  const _CompactSessionLine({required this.controller, this.textColor});
   final AppController controller;
+  final Color? textColor;
 
   @override
   Widget build(BuildContext context) => ControllerSelector<_SessionView>(
@@ -631,7 +738,7 @@ class _CompactSessionLine extends StatelessWidget {
     builder: (context, view) {
       final strings = controller.strings;
       final theme = Theme.of(context);
-      final muted = theme.colorScheme.onSurfaceVariant;
+      final muted = textColor ?? theme.colorScheme.onSurfaceVariant;
       if (!view.connected) {
         return Text(
           strings.get('location_disconnected'),
@@ -659,7 +766,9 @@ class _CompactSessionLine extends StatelessWidget {
                     view.location,
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
-                    style: theme.textTheme.titleSmall,
+                    style: theme.textTheme.titleSmall?.copyWith(
+                      color: textColor,
+                    ),
                   ),
                 ),
               ],
