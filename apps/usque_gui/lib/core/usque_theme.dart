@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../models/theme_customization.dart';
 import 'usque_motion.dart';
 
 /// Typeface roles.
@@ -128,6 +129,8 @@ class UsqueTokens extends ThemeExtension<UsqueTokens> {
     required this.outbound,
     required this.ringTrack,
     required this.tint,
+    this.cardRadius = UsqueRadii.card,
+    this.cardOpacity = 1.0,
   });
 
   /// Page background behind every panel.
@@ -161,6 +164,12 @@ class UsqueTokens extends ThemeExtension<UsqueTokens> {
   /// Alpha used for soft status fills, so tints stay consistent app-wide.
   final double tint;
 
+  /// Corner radius for cards, panels, and dialogs.
+  final double cardRadius;
+
+  /// Surface opacity applied to panels and cards (0.40–1.00).
+  final double cardOpacity;
+
   static UsqueTokens of(BuildContext context) {
     final UsqueTokens? tokens = Theme.of(context).extension<UsqueTokens>();
     assert(
@@ -184,6 +193,8 @@ class UsqueTokens extends ThemeExtension<UsqueTokens> {
     Color? outbound,
     Color? ringTrack,
     double? tint,
+    double? cardRadius,
+    double? cardOpacity,
   }) {
     return UsqueTokens(
       canvas: canvas ?? this.canvas,
@@ -198,6 +209,8 @@ class UsqueTokens extends ThemeExtension<UsqueTokens> {
       outbound: outbound ?? this.outbound,
       ringTrack: ringTrack ?? this.ringTrack,
       tint: tint ?? this.tint,
+      cardRadius: cardRadius ?? this.cardRadius,
+      cardOpacity: cardOpacity ?? this.cardOpacity,
     );
   }
 
@@ -217,6 +230,8 @@ class UsqueTokens extends ThemeExtension<UsqueTokens> {
       outbound: Color.lerp(outbound, other.outbound, t)!,
       ringTrack: Color.lerp(ringTrack, other.ringTrack, t)!,
       tint: t < 0.5 ? tint : other.tint,
+      cardRadius: cardRadius + (other.cardRadius - cardRadius) * t,
+      cardOpacity: cardOpacity + (other.cardOpacity - cardOpacity) * t,
     );
   }
 
@@ -254,9 +269,85 @@ class UsqueTokens extends ThemeExtension<UsqueTokens> {
 class UsqueTheme {
   const UsqueTheme._();
 
-  static ThemeData light() => _build(_lightScheme, UsqueTokens._light);
+  static ThemeData light({
+    ThemeCustomization customization = const ThemeCustomization(),
+  }) {
+    final double radius = customization.cardRadius.radius;
+    final double opacity = customization.cardOpacity;
+    if (customization.seedColorArgb == null) {
+      return _build(
+        _lightScheme,
+        UsqueTokens._light.copyWith(cardRadius: radius, cardOpacity: opacity),
+      );
+    }
+    final ColorScheme seeded = ColorScheme.fromSeed(
+      seedColor: Color(customization.seedColorArgb!),
+      brightness: Brightness.light,
+      dynamicSchemeVariant: customization.paletteStyle.toDynamicSchemeVariant(),
+    ).copyWith(surfaceTint: Colors.transparent);
+    final UsqueTokens tokens = UsqueTokens._light.copyWith(
+      canvas: seeded.surfaceContainerLowest,
+      hairline: seeded.outlineVariant,
+      hairlineStrong: seeded.outline.withValues(alpha: 0.55),
+      brand: seeded.primary,
+      brandSoft: seeded.primaryContainer,
+      ringTrack: seeded.surfaceContainerHighest,
+      cardRadius: radius,
+      cardOpacity: opacity,
+    );
+    return _build(seeded, tokens);
+  }
 
-  static ThemeData dark() => _build(_darkScheme, UsqueTokens._dark);
+  static ThemeData dark({
+    ThemeCustomization customization = const ThemeCustomization(),
+  }) {
+    final double radius = customization.cardRadius.radius;
+    final double opacity = customization.cardOpacity;
+    ColorScheme scheme;
+    UsqueTokens tokens;
+    if (customization.seedColorArgb == null) {
+      scheme = _darkScheme;
+      tokens = UsqueTokens._dark.copyWith(
+        cardRadius: radius,
+        cardOpacity: opacity,
+      );
+    } else {
+      scheme = ColorScheme.fromSeed(
+        seedColor: Color(customization.seedColorArgb!),
+        brightness: Brightness.dark,
+        dynamicSchemeVariant: customization.paletteStyle
+            .toDynamicSchemeVariant(),
+      ).copyWith(surfaceTint: Colors.transparent);
+      tokens = UsqueTokens._dark.copyWith(
+        canvas: scheme.surfaceDim,
+        hairline: scheme.outlineVariant,
+        hairlineStrong: scheme.outline.withValues(alpha: 0.65),
+        brand: scheme.primary,
+        brandSoft: scheme.primaryContainer,
+        ringTrack: scheme.surfaceContainerHighest,
+        cardRadius: radius,
+        cardOpacity: opacity,
+      );
+    }
+    if (customization.amoledDark) {
+      scheme = scheme.copyWith(
+        surface: const Color(0xFF0A0A0C),
+        surfaceDim: const Color(0xFF000000),
+        surfaceContainerLowest: const Color(0xFF000000),
+        surfaceContainerLow: const Color(0xFF0C0C0E),
+        surfaceContainer: const Color(0xFF121215),
+        surfaceContainerHigh: const Color(0xFF1A1A1E),
+        surfaceContainerHighest: const Color(0xFF222227),
+        outlineVariant: const Color(0xFF232328),
+      );
+      tokens = tokens.copyWith(
+        canvas: const Color(0xFF000000),
+        hairline: const Color(0xFF232328),
+        hairlineStrong: const Color(0xFF34343B),
+      );
+    }
+    return _build(scheme, tokens);
+  }
 
   static const ColorScheme _lightScheme = ColorScheme(
     brightness: Brightness.light,
@@ -523,6 +614,9 @@ class UsqueTheme {
       bodyColor: scheme.onSurface,
       displayColor: scheme.onSurface,
     );
+    final Color cardSurface = tokens.cardOpacity < 0.999
+        ? scheme.surface.withValues(alpha: tokens.cardOpacity)
+        : scheme.surface;
 
     return ThemeData(
       useMaterial3: true,
@@ -541,12 +635,12 @@ class UsqueTheme {
         space: 1,
       ),
       cardTheme: CardThemeData(
-        color: scheme.surface,
+        color: cardSurface,
         elevation: 0,
         margin: EdgeInsets.zero,
         clipBehavior: Clip.antiAlias,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(UsqueRadii.card),
+          borderRadius: BorderRadius.circular(tokens.cardRadius),
           side: BorderSide(color: tokens.hairline),
         ),
       ),
@@ -704,7 +798,7 @@ class UsqueTheme {
         titleTextStyle: text.headlineSmall,
         contentTextStyle: text.bodyMedium,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(UsqueRadii.card),
+          borderRadius: BorderRadius.circular(tokens.cardRadius),
           side: BorderSide(color: tokens.hairline),
         ),
       ),

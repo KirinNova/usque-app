@@ -34,24 +34,29 @@ class HomePhoneHeader extends StatelessWidget {
         // longer product name must shrink here instead of overflowing on a
         // narrow phone or at large text scales.
         Flexible(
-          child: Semantics(
-            label: 'AetherLink',
-            header: true,
-            excludeSemantics: true,
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                const UsqueLogo(size: 40),
-                const SizedBox(width: UsqueSpace.s),
-                Flexible(
-                  child: Text(
-                    'AetherLink',
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: theme.textTheme.titleLarge,
+          child: ControllerSelector<String>(
+            controller: controller,
+            active: (app) => app.section == AppSection.home,
+            selector: (app) => app.themeCustomization.effectiveHomeTitle,
+            builder: (context, homeTitle) => Semantics(
+              label: homeTitle,
+              header: true,
+              excludeSemantics: true,
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const UsqueLogo(size: 40),
+                  const SizedBox(width: UsqueSpace.s),
+                  Flexible(
+                    child: Text(
+                      homeTitle,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: theme.textTheme.titleLarge,
+                    ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
         ),

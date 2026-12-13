@@ -12,6 +12,7 @@ import '../core/user_facing_errors.dart';
 import '../models/app_models.dart';
 import '../models/endpoint_subscriptions.dart';
 import '../models/scenarios.dart';
+import '../models/theme_customization.dart';
 import '../services/engine_client.dart';
 import '../services/gui_startup_observation.dart';
 import '../services/linux_preferences_store.dart';
@@ -744,6 +745,7 @@ class AppController extends ChangeNotifier {
   Future<void> _zeroTrustWork = Future<void>.value();
   bool _zeroTrustCleanupFailed = false;
   ThemePreference themePreference = ThemePreference.system;
+  ThemeCustomization themeCustomization = const ThemeCustomization();
   LocalePreference localePreference = LocalePreference.system;
   AppSection section = AppSection.home;
   EngineSnapshot _snapshot = const EngineSnapshot();
@@ -1132,6 +1134,11 @@ class AppController extends ChangeNotifier {
       _preferences?.getString('theme'),
       ThemePreference.system,
     );
+    themeCustomization =
+        ThemeCustomization.tryParseJsonString(
+          _preferences?.getString('theme_customization_v1'),
+        ) ??
+        const ThemeCustomization();
     localePreference = _enumByName(
       LocalePreference.values,
       _preferences?.getString('locale'),
@@ -3029,6 +3036,7 @@ class AppController extends ChangeNotifier {
           hideFromRecentsKnown = true;
           recentsSettingsError = false;
           themePreference = ThemePreference.system;
+          themeCustomization = const ThemeCustomization();
           localePreference = LocalePreference.system;
           section = AppSection.home;
           snapshot = const EngineSnapshot();
@@ -3346,6 +3354,23 @@ class AppController extends ChangeNotifier {
     themePreference = value;
     _notifyListeners();
     await _preferences?.setString('theme', value.name);
+  }
+
+  Future<void> setThemeCustomization(ThemeCustomization value) async {
+    themeCustomization = value;
+    _notifyListeners();
+    await _preferences?.setString(
+      'theme_customization_v1',
+      value.toJsonString(),
+    );
+  }
+
+  Future<void> resetThemeCustomization() async {
+    themePreference = ThemePreference.system;
+    themeCustomization = const ThemeCustomization();
+    _notifyListeners();
+    await _preferences?.setString('theme', ThemePreference.system.name);
+    await _preferences?.remove('theme_customization_v1');
   }
 
   Future<void> setLocale(LocalePreference value) async {

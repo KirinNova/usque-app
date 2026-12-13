@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
+import '../core/theme_strings.dart';
 import '../core/usque_theme.dart';
 import '../models/app_models.dart';
 import '../models/network_settings.dart';
@@ -17,6 +18,7 @@ import 'diagnostics_screen.dart';
 import 'geo_direct_settings_screen.dart';
 import 'network_quality_screen.dart';
 import 'per_app_proxy_screen.dart';
+import 'theme_customization_screen.dart';
 
 class SettingsScreen extends StatefulWidget {
   const SettingsScreen({required this.controller, super.key});
@@ -47,6 +49,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
   @override
   Widget build(BuildContext context) {
     final strings = controller.strings;
+    final themeLabels = ThemeStrings(strings.catalogId);
     final bool android = defaultTargetPlatform == TargetPlatform.android;
     final bool desktop =
         defaultTargetPlatform == TargetPlatform.windows ||
@@ -230,6 +233,16 @@ class _SettingsScreenState extends State<SettingsScreen> {
                             ThemePreference.dark => 'theme_dark',
                           }),
                         ),
+                      ),
+                    ),
+                    LinkRow(
+                      key: const ValueKey('settings-theme-customization'),
+                      icon: Icons.palette_outlined,
+                      title: themeLabels.entryTitle,
+                      subtitle: themeLabels.entrySubtitle,
+                      onTap: () => _open(
+                        context,
+                        ThemeCustomizationScreen(controller: controller),
                       ),
                     ),
                     ContentSection(

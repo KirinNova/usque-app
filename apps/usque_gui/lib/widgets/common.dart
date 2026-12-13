@@ -910,6 +910,11 @@ class _PanelState extends State<Panel> {
     final bool interactive = widget.onTap != null;
     final bool focused = interactive && _focused;
     final bool lifted = interactive && (_hovered || focused);
+    final double cardRadius = tokens.cardRadius;
+    final Color baseColor = widget.color ?? theme.colorScheme.surface;
+    final Color panelColor = tokens.cardOpacity < 0.999
+        ? baseColor.withValues(alpha: tokens.cardOpacity)
+        : baseColor;
     final BorderSide border = focused
         ? BorderSide(color: theme.colorScheme.primary, width: 2)
         : BorderSide(color: lifted ? tokens.hairlineStrong : tokens.hairline);
@@ -920,7 +925,7 @@ class _PanelState extends State<Panel> {
         onTap: widget.onTap,
         onHover: (value) => setState(() => _hovered = value),
         onFocusChange: (value) => setState(() => _focused = value),
-        borderRadius: BorderRadius.circular(UsqueRadii.card),
+        borderRadius: BorderRadius.circular(cardRadius),
         child: panelChild,
       );
     }
@@ -933,7 +938,7 @@ class _PanelState extends State<Panel> {
       duration: UsqueMotion.of(context, UsqueMotion.fast),
       curve: UsqueMotion.standard,
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(UsqueRadii.card),
+        borderRadius: BorderRadius.circular(cardRadius),
         boxShadow: lifted
             ? <BoxShadow>[
                 BoxShadow(
@@ -945,10 +950,10 @@ class _PanelState extends State<Panel> {
             : const <BoxShadow>[],
       ),
       child: Material(
-        color: widget.color ?? theme.colorScheme.surface,
+        color: panelColor,
         animationDuration: UsqueMotion.of(context, UsqueMotion.fast),
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(UsqueRadii.card),
+          borderRadius: BorderRadius.circular(cardRadius),
           side: border,
         ),
         clipBehavior: Clip.antiAlias,

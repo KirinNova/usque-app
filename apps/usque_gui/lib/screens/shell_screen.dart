@@ -7,11 +7,13 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../core/usque_theme.dart';
 import '../models/app_models.dart';
+import '../models/theme_customization.dart';
 import '../state/app_controller.dart';
 import '../widgets/animated_index_stack.dart';
 import '../widgets/controller_selector.dart';
 import '../widgets/desktop_shortcuts.dart';
 import '../widgets/section_navigator.dart';
+import '../widgets/suki_floating_bottom_bar.dart';
 import '../widgets/usque_logo.dart';
 import 'diagnostics_screen.dart';
 import 'home_screen.dart';
@@ -500,10 +502,17 @@ class _ShellScreenState extends State<ShellScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return ControllerSelector<AppSection>(
+    return ControllerSelector<
+      ({AppSection section, ThemeCustomization themeCustomization})
+    >(
       controller: controller,
-      selector: (controller) => controller.section,
-      builder: (context, section) {
+      selector: (controller) => (
+        section: controller.section,
+        themeCustomization: controller.themeCustomization,
+      ),
+      builder: (context, view) {
+        final section = view.section;
+        final themeCustomization = view.themeCustomization;
         final sections = controller.availableSections;
         final strings = controller.strings;
         final labels = <String>[
@@ -556,6 +565,7 @@ class _ShellScreenState extends State<ShellScreen> {
                 ControllerSelector<
                   ({
                     ThemePreference theme,
+                    ThemeCustomization themeCustomization,
                     LocalePreference locale,
                     bool startOnBoot,
                     bool closeToTray,
@@ -585,6 +595,7 @@ class _ShellScreenState extends State<ShellScreen> {
                       controller.section == AppSection.settings,
                   selector: (controller) => (
                     theme: controller.themePreference,
+                    themeCustomization: controller.themeCustomization,
                     locale: controller.localePreference,
                     startOnBoot: controller.startOnBoot,
                     closeToTray: controller.closeToTray,
@@ -622,6 +633,76 @@ class _ShellScreenState extends State<ShellScreen> {
             final useRail = constraints.maxWidth >= ShellScreen.railBreakpoint;
             final extended =
                 constraints.maxWidth >= ShellScreen.extendedBreakpoint;
+            final Widget? bottomBar;
+            if (useRail || _subpageOpen.contains(section)) {
+              bottomBar = null;
+            } else if (themeCustomization.floatingBottomBar) {
+              bottomBar = Focus(
+                canRequestFocus: false,
+                onKeyEvent: (_, event) =>
+                    _handleNavigationKey(event, vertical: false),
+                child: SukiFloatingBottomBar(
+                  key: const ValueKey('suki-floating-bottom-bar'),
+                  blurEnabled: themeCustomization.floatingBottomBarBlur,
+                  selectedIndex: selected,
+                  onSelected: (index) =>
+                      unawaited(_selectSection(sections[index])),
+                  items: List<SukiBottomBarItem>.generate(
+                    labels.length,
+                    (index) => SukiBottomBarItem(
+                      icon: _icons[sections[index]]!,
+                      label: labels[index],
+                      tooltip: fullLabels[index],
+                    ),
+                  ),
+                ),
+              );
+            } else {
+              bottomBar = DecoratedBox(
+                decoration: BoxDecoration(
+                  border: Border(
+                    top: BorderSide(color: UsqueTokens.of(context).hairline),
+                  ),
+                ),
+                child: SafeArea(
+                  top: false,
+                  child: Focus(
+                    canRequestFocus: false,
+                    onKeyEvent: (_, event) =>
+                        _handleNavigationKey(event, vertical: false),
+                    child: NavigationBar(
+                      labelTextStyle: WidgetStateProperty.resolveWith(
+                        (states) => _fitNavigationLabels(
+                          context,
+                          labels,
+                          Theme.of(
+                            context,
+                          ).navigationBarTheme.labelTextStyle?.resolve(states),
+                          (constraints.maxWidth -
+                                      MediaQuery.paddingOf(
+                                        context,
+                                      ).horizontal) /
+                                  labels.length -
+                              2,
+                        ),
+                      ),
+                      selectedIndex: selected,
+                      onDestinationSelected: (index) =>
+                          unawaited(_selectSection(sections[index])),
+                      destinations: List<NavigationDestination>.generate(
+                        labels.length,
+                        (index) => NavigationDestination(
+                          icon: Icon(_icons[sections[index]]),
+                          selectedIcon: Icon(_icons[sections[index]]),
+                          label: labels[index],
+                          tooltip: fullLabels[index],
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              );
+            }
             final scaffold = Scaffold(
               body: SafeArea(
                 bottom: false,
@@ -643,7 +724,10 @@ class _ShellScreenState extends State<ShellScreen> {
                           labelType: extended
                               ? NavigationRailLabelType.none
                               : NavigationRailLabelType.all,
-                          leading: _RailLeading(extended: extended),
+                          leading: _RailLeading(
+                            extended: extended,
+                            title: themeCustomization.effectiveHomeTitle,
+                          ),
                           destinations:
                               List<NavigationRailDestination>.generate(
                                 labels.length,
@@ -685,55 +769,7 @@ class _ShellScreenState extends State<ShellScreen> {
                   ],
                 ),
               ),
-              bottomNavigationBar: useRail || _subpageOpen.contains(section)
-                  ? null
-                  : DecoratedBox(
-                      decoration: BoxDecoration(
-                        border: Border(
-                          top: BorderSide(
-                            color: UsqueTokens.of(context).hairline,
-                          ),
-                        ),
-                      ),
-                      child: SafeArea(
-                        top: false,
-                        child: Focus(
-                          canRequestFocus: false,
-                          onKeyEvent: (_, event) =>
-                              _handleNavigationKey(event, vertical: false),
-                          child: NavigationBar(
-                            labelTextStyle: WidgetStateProperty.resolveWith(
-                              (states) => _fitNavigationLabels(
-                                context,
-                                labels,
-                                Theme.of(context)
-                                    .navigationBarTheme
-                                    .labelTextStyle
-                                    ?.resolve(states),
-                                (constraints.maxWidth -
-                                            MediaQuery.paddingOf(
-                                              context,
-                                            ).horizontal) /
-                                        labels.length -
-                                    2,
-                              ),
-                            ),
-                            selectedIndex: selected,
-                            onDestinationSelected: (index) =>
-                                unawaited(_selectSection(sections[index])),
-                            destinations: List<NavigationDestination>.generate(
-                              labels.length,
-                              (index) => NavigationDestination(
-                                icon: Icon(_icons[sections[index]]),
-                                selectedIcon: Icon(_icons[sections[index]]),
-                                label: labels[index],
-                                tooltip: fullLabels[index],
-                              ),
-                            ),
-                          ),
-                        ),
-                      ),
-                    ),
+              bottomNavigationBar: bottomBar,
             );
             if (!desktopShortcutsSupported) return scaffold;
             return Listener(
@@ -754,9 +790,10 @@ class _ShellScreenState extends State<ShellScreen> {
 /// extended. Theme is chosen in Settings, so the compact rail only keeps the
 /// spacing above its first destination.
 class _RailLeading extends StatelessWidget {
-  const _RailLeading({required this.extended});
+  const _RailLeading({required this.extended, required this.title});
 
   final bool extended;
+  final String title;
 
   @override
   Widget build(BuildContext context) {
@@ -781,7 +818,7 @@ class _RailLeading extends StatelessWidget {
             ),
             Expanded(
               child: Text(
-                'AetherLink',
+                title,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: Theme.of(context).textTheme.titleLarge,

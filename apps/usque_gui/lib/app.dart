@@ -5,6 +5,7 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'core/app_strings.dart';
 import 'core/usque_theme.dart';
 import 'models/app_models.dart';
+import 'models/theme_customization.dart';
 import 'screens/onboarding_screen.dart';
 import 'screens/shell_screen.dart';
 import 'services/engine_client.dart';
@@ -23,6 +24,7 @@ typedef _BootstrapView = ({
   bool initialized,
   bool onboardingComplete,
   ThemePreference theme,
+  ThemeCustomization themeCustomization,
   LocalePreference locale,
   String catalogId,
   bool onboardingBusy,
@@ -127,6 +129,7 @@ class _UsqueBootstrapState extends State<UsqueBootstrap>
           startupError: controller.startupError,
           onboardingComplete: controller.onboardingComplete,
           theme: controller.themePreference,
+          themeCustomization: controller.themeCustomization,
           locale: controller.localePreference,
           catalogId: controller.strings.catalogId,
           onboardingBusy: controller.onboardingComplete
@@ -146,11 +149,12 @@ class _UsqueBootstrapState extends State<UsqueBootstrap>
           final locale = view.locale == LocalePreference.system
               ? null
               : AppStrings(view.locale).locale;
+          final customization = view.themeCustomization;
           return MaterialApp(
             title: 'AetherLink',
             debugShowCheckedModeBanner: false,
-            theme: UsqueTheme.light(),
-            darkTheme: UsqueTheme.dark(),
+            theme: UsqueTheme.light(customization: customization),
+            darkTheme: UsqueTheme.dark(customization: customization),
             themeMode: themeMode,
             locale: locale,
             localeListResolutionCallback: (locales, _) => AppStrings(
@@ -186,12 +190,52 @@ class _UsqueBootstrapState extends State<UsqueBootstrap>
               GlobalCupertinoLocalizations.delegate,
             ],
             builder: (context, child) {
-              final content = WindowFrame.instance.enabled
+              Widget content = WindowFrame.instance.enabled
                   ? _WindowChrome(
                       controller: controller,
                       child: child ?? const SizedBox.shrink(),
                     )
                   : child ?? const SizedBox.shrink();
+              if (customization.ambientBackground) {
+                final scheme = Theme.of(context).colorScheme;
+                final isDark = scheme.brightness == Brightness.dark;
+                content = Stack(
+                  fit: StackFit.expand,
+                  children: <Widget>[
+                    content,
+                    IgnorePointer(
+                      child: DecoratedBox(
+                        decoration: BoxDecoration(
+                          gradient: RadialGradient(
+                            center: const Alignment(-0.85, -0.9),
+                            radius: 1.35,
+                            colors: <Color>[
+                              scheme.primary.withValues(
+                                alpha: isDark ? 0.11 : 0.08,
+                              ),
+                              scheme.tertiary.withValues(
+                                alpha: isDark ? 0.05 : 0.04,
+                              ),
+                              Colors.transparent,
+                            ],
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
+                );
+              }
+              if ((customization.pageScale - 1.0).abs() > 0.001) {
+                final media = MediaQuery.of(context);
+                content = MediaQuery(
+                  data: media.copyWith(
+                    textScaler: TextScaler.linear(
+                      media.textScaler.scale(1.0) * customization.pageScale,
+                    ),
+                  ),
+                  child: content,
+                );
+              }
               return TickerMode(
                 enabled: view.uiVisible,
                 child: widget.builder?.call(context, content) ?? content,
