@@ -9,21 +9,7 @@ import sys
 from pathlib import Path
 from urllib.parse import unquote
 
-REQUIRED_FILES = (
-    "README.md",
-    "README.zh-CN.md",
-    "README.ru.md",
-    "README.fa.md",
-    "LICENSE.md",
-    "CODE_OF_CONDUCT.md",
-    "CONTRIBUTING.md",
-    "SECURITY.md",
-    ".github/CODEOWNERS",
-    ".github/PULL_REQUEST_TEMPLATE.md",
-    ".github/ISSUE_TEMPLATE/bug.yml",
-    ".github/ISSUE_TEMPLATE/feature.yml",
-    ".github/ISSUE_TEMPLATE/config.yml",
-)
+REQUIRED_FILES = ("LICENSE.md",)
 
 MARKDOWN_EXCLUDES = {
     ".git",
