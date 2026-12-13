@@ -318,11 +318,7 @@ jobs:
           mkdir -p "$HOME/.gradle/init.d"
           cat <<'EOF' > "$HOME/.gradle/init.d/maven-mirror.gradle"
           def mirrorUrl = "https://maven-central.storage-download.googleapis.com/maven2/"
-          def configureRepos = { repos ->
-            repos.maven {
-              name = "GoogleMavenCentralMirror"
-              url = mirrorUrl
-            }
+          def rewriteMavenCentral = { repos ->
             repos.all { ArtifactRepository repo ->
               if (repo instanceof MavenArtifactRepository) {
                 def u = repo.url.toString()
@@ -332,12 +328,20 @@ jobs:
               }
             }
           }
+          def prependMirror = { repos ->
+            repos.maven {
+              name = "GoogleMavenCentralMirror"
+              url = mirrorUrl
+            }
+            rewriteMavenCentral(repos)
+          }
           beforeSettings { settings ->
-            configureRepos(settings.pluginManagement.repositories)
+            prependMirror(settings.pluginManagement.repositories)
+            rewriteMavenCentral(settings.dependencyResolutionManagement.repositories)
           }
           allprojects {
-            configureRepos(buildscript.repositories)
-            configureRepos(repositories)
+            prependMirror(buildscript.repositories)
+            rewriteMavenCentral(repositories)
           }
           EOF
           chmod +x gradlew
