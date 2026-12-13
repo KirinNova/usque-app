@@ -320,7 +320,7 @@ class UpdateDownloader {
       final exactRepositoryAsset =
           uri != null &&
           segments.length == 6 &&
-          segments[0] == 'GeorgeXie2333' &&
+          segments[0] == 'KirinNova' &&
           segments[1] == 'usque-app' &&
           segments[2] == 'releases' &&
           segments[3] == 'download' &&

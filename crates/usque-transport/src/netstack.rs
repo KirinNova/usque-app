@@ -1748,7 +1748,7 @@ async fn connect_happy_eyeballs(
         preferred_connect,
         alternate_connect,
         HAPPY_EYEBALLS_DELAY,
-        |error| !RecoveryDecision::may_try_another_candidate(error),
+        RecoveryDecision::is_attempt_terminal,
     )
     .await
     {
@@ -1891,7 +1891,7 @@ async fn connect_resolved_candidate_set(
         h3,
         h2,
         usque_core::recovery::TRANSPORT_RACE_DELAY,
-        |error| !RecoveryDecision::may_try_another_candidate(error),
+        RecoveryDecision::is_attempt_terminal,
     )
     .await
     {

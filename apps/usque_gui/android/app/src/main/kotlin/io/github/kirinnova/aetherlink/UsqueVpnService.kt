@@ -2216,7 +2216,7 @@ class UsqueVpnService : VpnService() {
      */
     private fun awaitNativeStop(first: Future<Boolean>): Boolean =
         try {
-            first.get(35, TimeUnit.SECONDS) || submitNativeStop().get(15, TimeUnit.SECONDS)
+            first.get(35, TimeUnit.SECONDS) || submitNativeStop().get(25, TimeUnit.SECONDS)
         } catch (_: Exception) {
             false
         }
