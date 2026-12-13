@@ -783,6 +783,20 @@ void method_call(FlMethodChannel*, FlMethodCall* call, gpointer data) {
     pick_files(self, call);
   } else if (strcmp(method, "readWarpConfiguration") == 0) {
     pick_configuration(self, call);
+  } else if (strcmp(method, "pickThemeBackgroundImage") == 0) {
+    GtkFileChooserNative* dialog = gtk_file_chooser_native_new(
+        nullptr, self->window, GTK_FILE_CHOOSER_ACTION_OPEN, nullptr, nullptr);
+    GtkFileFilter* filter = gtk_file_filter_new();
+    gtk_file_filter_set_name(filter, "Images");
+    gtk_file_filter_add_pixbuf_formats(filter);
+    gtk_file_chooser_add_filter(GTK_FILE_CHOOSER(dialog), filter);
+    g_autoptr(FlValue) value = nullptr;
+    if (gtk_native_dialog_run(GTK_NATIVE_DIALOG(dialog)) == GTK_RESPONSE_ACCEPT) {
+      g_autofree gchar* path = gtk_file_chooser_get_filename(GTK_FILE_CHOOSER(dialog));
+      if (path != nullptr) value = fl_value_new_string(path);
+    }
+    g_object_unref(dialog);
+    success(call, value);
   } else if (strcmp(method, "selectDiagnosticsDestination") == 0 ||
              strcmp(method, "selectWarpSecretDestination") == 0) {
     GtkFileChooserNative* dialog = gtk_file_chooser_native_new(nullptr, self->window,

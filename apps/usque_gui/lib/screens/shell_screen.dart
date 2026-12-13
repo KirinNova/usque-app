@@ -644,6 +644,7 @@ class _ShellScreenState extends State<ShellScreen> {
                 child: SukiFloatingBottomBar(
                   key: const ValueKey('suki-floating-bottom-bar'),
                   blurEnabled: themeCustomization.floatingBottomBarBlur,
+                  showBadges: themeCustomization.navigationBadge,
                   selectedIndex: selected,
                   onSelected: (index) =>
                       unawaited(_selectSection(sections[index])),
@@ -653,6 +654,9 @@ class _ShellScreenState extends State<ShellScreen> {
                       icon: _icons[sections[index]]!,
                       label: labels[index],
                       tooltip: fullLabels[index],
+                      badgeCount: sections[index] == AppSection.profiles
+                          ? controller.profiles.length
+                          : null,
                     ),
                   ),
                 ),

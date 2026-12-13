@@ -62,8 +62,9 @@ class PageFrame extends StatelessWidget {
         ),
       ),
     );
+    final UsqueTokens tokens = UsqueTokens.of(context);
     return Material(
-      color: UsqueTokens.of(context).canvas,
+      color: tokens.hasCustomBackground ? Colors.transparent : tokens.canvas,
       child: CustomScrollView(
         key: PageStorageKey<String>(title),
         slivers: <Widget>[
@@ -917,6 +918,8 @@ class _PanelState extends State<Panel> {
         : baseColor;
     final BorderSide border = focused
         ? BorderSide(color: theme.colorScheme.primary, width: 2)
+        : tokens.borderlessCards
+        ? BorderSide.none
         : BorderSide(color: lifted ? tokens.hairlineStrong : tokens.hairline);
 
     Widget panelChild = Padding(padding: widget.padding, child: widget.child);

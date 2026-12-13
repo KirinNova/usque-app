@@ -8,6 +8,7 @@ import '../state/app_controller.dart';
 import '../widgets/clear_data_panel.dart';
 import '../widgets/common.dart';
 import '../widgets/external_link.dart';
+import '../widgets/theme_image_crop_dialog.dart';
 import '../widgets/usque_logo.dart';
 
 /// AetherLink About screen styled after SukiSU-Nova's Material 3 Expressive
@@ -22,10 +23,15 @@ class AboutScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final strings = controller.strings;
     final themeStrings = ThemeStrings(strings.catalogId);
+    final custom = controller.themeCustomization;
     final material = MaterialLocalizations.of(context);
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
     void open(String url) => openExternalLink(context, strings, url);
+
+    final heroTextColor = custom.hasHomeCardImage
+        ? Colors.white
+        : scheme.onPrimary;
 
     return SubPage(
       contentWidth: 880,
@@ -39,47 +45,71 @@ class AboutScreen extends StatelessWidget {
             color: scheme.primary,
             borderRadius: BorderRadius.circular(28),
             clipBehavior: Clip.antiAlias,
-            child: Padding(
-              padding: const EdgeInsets.all(24),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: <Widget>[
-                  Container(
-                    width: 64,
-                    height: 64,
-                    decoration: BoxDecoration(
-                      color: Colors.white,
-                      borderRadius: BorderRadius.circular(20),
-                    ),
-                    alignment: Alignment.center,
-                    child: const UsqueLogo(size: 50),
-                  ),
-                  const SizedBox(height: 24),
-                  Text(
-                    'AetherLink',
-                    style: theme.textTheme.displaySmall?.copyWith(
-                      color: scheme.onPrimary,
-                      fontWeight: FontWeight.w700,
+            child: Stack(
+              children: <Widget>[
+                if (custom.hasHomeCardImage)
+                  Positioned.fill(
+                    child: CroppedThemeImage(
+                      path: custom.homeCardImagePath,
+                      cropX: custom.homeCardCropX,
+                      cropY: custom.homeCardCropY,
+                      cropScale: custom.homeCardCropScale,
+                      dim: 0.35,
                     ),
                   ),
-                  const SizedBox(height: 6),
-                  Text(
-                    strings.get('app_version'),
-                    style: UsqueTheme.mono(
-                      context,
-                      size: 13.5,
-                      color: scheme.onPrimary.withValues(alpha: 0.92),
+                if (custom.showHomeHeroDecoration)
+                  Positioned.fill(
+                    child: IgnorePointer(
+                      child: CustomPaint(
+                        painter: ConcentricRingsPainter(
+                          color: heroTextColor.withValues(alpha: 0.16),
+                        ),
+                      ),
                     ),
                   ),
-                  const SizedBox(height: 8),
-                  Text(
-                    themeStrings.aboutTagline,
-                    style: theme.textTheme.bodyMedium?.copyWith(
-                      color: scheme.onPrimary.withValues(alpha: 0.85),
-                    ),
+                Padding(
+                  padding: const EdgeInsets.all(24),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: <Widget>[
+                      Container(
+                        width: 64,
+                        height: 64,
+                        decoration: BoxDecoration(
+                          color: Colors.white,
+                          borderRadius: BorderRadius.circular(20),
+                        ),
+                        alignment: Alignment.center,
+                        child: const UsqueLogo(size: 50),
+                      ),
+                      const SizedBox(height: 24),
+                      Text(
+                        'AetherLink',
+                        style: theme.textTheme.displaySmall?.copyWith(
+                          color: heroTextColor,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                      const SizedBox(height: 6),
+                      Text(
+                        strings.get('app_version'),
+                        style: UsqueTheme.mono(
+                          context,
+                          size: 13.5,
+                          color: heroTextColor.withValues(alpha: 0.92),
+                        ),
+                      ),
+                      const SizedBox(height: 8),
+                      Text(
+                        themeStrings.aboutTagline,
+                        style: theme.textTheme.bodyMedium?.copyWith(
+                          color: heroTextColor.withValues(alpha: 0.85),
+                        ),
+                      ),
+                    ],
                   ),
-                ],
-              ),
+                ),
+              ],
             ),
           ),
           Panel(
@@ -130,20 +160,34 @@ class AboutScreen extends StatelessWidget {
           ),
           Panel(
             padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 4),
-            child: ExpansionTile(
-              key: const PageStorageKey<String>('app-technical-details'),
-              title: Text(strings.get('technical_details')),
-              tilePadding: EdgeInsets.zero,
-              childrenPadding: const EdgeInsets.only(bottom: 12),
-              expandedCrossAxisAlignment: CrossAxisAlignment.stretch,
-              shape: const Border(),
-              collapsedShape: const Border(),
-              children: const <Widget>[
-                SelectableText(
-                  'IPC API: usque.v1',
-                  key: PageStorageKey<String>('app-ipc-api'),
+            child: Theme(
+              data: theme.copyWith(dividerColor: Colors.transparent),
+              child: ExpansionTile(
+                key: const ValueKey('about-technical-details'),
+                tilePadding: EdgeInsets.zero,
+                childrenPadding: const EdgeInsets.only(bottom: 12),
+                title: Text(
+                  strings.get('technical_details'),
+                  style: theme.textTheme.titleMedium,
                 ),
-              ],
+                children: <Widget>[
+                  ReadoutRow(
+                    label: strings.get('about_engine_label'),
+                    value: Text(
+                      'Usque Rust Core (MASQUE / HTTP/3)',
+                      style: theme.textTheme.bodyMedium,
+                    ),
+                  ),
+                  const SizedBox(height: 10),
+                  ReadoutRow(
+                    label: strings.get('about_license_label'),
+                    value: Text(
+                      'MIT License',
+                      style: theme.textTheme.bodyMedium,
+                    ),
+                  ),
+                ],
+              ),
             ),
           ),
           ClearDataPanel(controller: controller),

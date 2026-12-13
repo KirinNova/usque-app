@@ -17,6 +17,7 @@ import 'state/app_controller.dart';
 import 'state/window_frame.dart';
 import 'widgets/controller_selector.dart';
 import 'widgets/setup_handoff.dart';
+import 'widgets/theme_image_crop_dialog.dart';
 import 'widgets/tv_input_scope.dart';
 import 'widgets/window_titlebar.dart';
 
@@ -196,32 +197,48 @@ class _UsqueBootstrapState extends State<UsqueBootstrap>
                       child: child ?? const SizedBox.shrink(),
                     )
                   : child ?? const SizedBox.shrink();
-              if (customization.ambientBackground) {
+              if (customization.hasBackgroundImage ||
+                  customization.ambientBackground) {
                 final scheme = Theme.of(context).colorScheme;
+                final tokens = UsqueTokens.of(context);
                 final isDark = scheme.brightness == Brightness.dark;
                 content = Stack(
                   fit: StackFit.expand,
                   children: <Widget>[
+                    if (customization.hasBackgroundImage)
+                      ColoredBox(color: tokens.canvas),
+                    if (customization.hasBackgroundImage)
+                      IgnorePointer(
+                        child: CroppedThemeImage(
+                          path: customization.backgroundImagePath,
+                          cropX: customization.backgroundCropX,
+                          cropY: customization.backgroundCropY,
+                          cropScale: customization.backgroundCropScale,
+                          blur: customization.backgroundBlur,
+                          dim: customization.backgroundDim,
+                        ),
+                      ),
                     content,
-                    IgnorePointer(
-                      child: DecoratedBox(
-                        decoration: BoxDecoration(
-                          gradient: RadialGradient(
-                            center: const Alignment(-0.85, -0.9),
-                            radius: 1.35,
-                            colors: <Color>[
-                              scheme.primary.withValues(
-                                alpha: isDark ? 0.11 : 0.08,
-                              ),
-                              scheme.tertiary.withValues(
-                                alpha: isDark ? 0.05 : 0.04,
-                              ),
-                              Colors.transparent,
-                            ],
+                    if (customization.ambientBackground)
+                      IgnorePointer(
+                        child: DecoratedBox(
+                          decoration: BoxDecoration(
+                            gradient: RadialGradient(
+                              center: const Alignment(-0.85, -0.9),
+                              radius: 1.35,
+                              colors: <Color>[
+                                scheme.primary.withValues(
+                                  alpha: isDark ? 0.11 : 0.08,
+                                ),
+                                scheme.tertiary.withValues(
+                                  alpha: isDark ? 0.05 : 0.04,
+                                ),
+                                Colors.transparent,
+                              ],
+                            ),
                           ),
                         ),
                       ),
-                    ),
                   ],
                 );
               }

@@ -21,11 +21,24 @@ void main() {
         amoledDark: true,
         seedColorArgb: 0xFF2196F3,
         paletteStyle: ThemePaletteStyle.expressive,
-        cardOpacity: 0.72,
+        cardOpacity: 0.35,
         cardRadius: ThemeCardRadius.compact,
+        borderlessCards: true,
         ambientBackground: true,
+        backgroundImagePath: '/tmp/wallpaper.png',
+        backgroundCropX: -0.25,
+        backgroundCropY: 0.4,
+        backgroundCropScale: 1.6,
+        backgroundBlur: 0.45,
+        backgroundDim: 0.35,
+        homeCardImagePath: '/tmp/card.jpg',
+        homeCardCropX: 0.15,
+        homeCardCropY: -0.3,
+        homeCardCropScale: 1.4,
         floatingBottomBar: true,
         floatingBottomBarBlur: false,
+        navigationBadge: false,
+        showHomeHeroDecoration: false,
         customHomeTitle: 'My AetherLink',
         pageScale: 1.1,
       );
@@ -35,6 +48,8 @@ void main() {
       );
       expect(parsed, equals(original));
       expect(parsed!.effectiveHomeTitle, equals('My AetherLink'));
+      expect(parsed.hasBackgroundImage, isTrue);
+      expect(parsed.hasHomeCardImage, isTrue);
     });
 
     test('parses HEX color strings and rejects invalid input', () {
@@ -51,97 +66,131 @@ void main() {
   });
 
   group('UsqueTheme customization', () {
-    test('applies custom seed color and AMOLED pure black dark mode', () {
-      const custom = ThemeCustomization(
-        amoledDark: true,
-        seedColorArgb: 0xFF2196F3,
-        paletteStyle: ThemePaletteStyle.vibrant,
-        cardRadius: ThemeCardRadius.compact,
-        cardOpacity: 0.8,
-      );
-      final dark = UsqueTheme.dark(customization: custom);
-      final tokens = dark.extension<UsqueTokens>()!;
+    test(
+      'applies custom seed color, AMOLED pure black, and background flags',
+      () {
+        const custom = ThemeCustomization(
+          amoledDark: true,
+          seedColorArgb: 0xFF2196F3,
+          paletteStyle: ThemePaletteStyle.vibrant,
+          cardRadius: ThemeCardRadius.compact,
+          cardOpacity: 0.65,
+          borderlessCards: true,
+          backgroundImagePath: '/tmp/bg.jpg',
+        );
+        final dark = UsqueTheme.dark(customization: custom);
+        final tokens = dark.extension<UsqueTokens>()!;
 
-      expect(tokens.canvas, const Color(0xFF000000));
-      expect(tokens.cardRadius, ThemeCardRadius.compact.radius);
-      expect(tokens.cardOpacity, closeTo(0.8, 0.001));
-      expect(dark.colorScheme.primary, isNot(UsqueColors.emberLight));
-    });
+        expect(tokens.canvas, const Color(0xFF000000));
+        expect(tokens.cardRadius, ThemeCardRadius.compact.radius);
+        expect(tokens.cardOpacity, closeTo(0.65, 0.001));
+        expect(tokens.borderlessCards, isTrue);
+        expect(tokens.hasCustomBackground, isTrue);
+        expect(dark.scaffoldBackgroundColor, Colors.transparent);
+        expect(dark.colorScheme.primary, isNot(UsqueColors.emberLight));
+      },
+    );
   });
 
   group('Theme widgets', () {
-    testWidgets('ThemeCustomizationScreen updates controller state', (
-      tester,
-    ) async {
-      final controller = AppController(WorkflowEngine());
-      await controller.initialize();
-      addTearDown(controller.dispose);
+    testWidgets(
+      'ThemeCustomizationScreen renders preview, 2x4 grid, and updates state',
+      (tester) async {
+        final controller = AppController(WorkflowEngine());
+        await controller.initialize();
+        addTearDown(controller.dispose);
 
-      await tester.pumpWidget(
-        MaterialApp(
-          theme: UsqueTheme.light(customization: controller.themeCustomization),
-          home: ThemeCustomizationScreen(controller: controller),
-        ),
-      );
-      await tester.pumpAndSettle();
+        await tester.pumpWidget(
+          MaterialApp(
+            theme: UsqueTheme.light(
+              customization: controller.themeCustomization,
+            ),
+            home: ThemeCustomizationScreen(controller: controller),
+          ),
+        );
+        await tester.pumpAndSettle();
 
-      expect(find.byType(ThemeCustomizationScreen), findsOneWidget);
-      await controller.setThemeCustomization(
-        controller.themeCustomization.copyWith(
-          seedColorArgb: kSukiSuKeyColors.first,
-          floatingBottomBar: true,
-        ),
-      );
-      await tester.pumpAndSettle();
-      expect(
-        controller.themeCustomization.seedColorArgb,
-        kSukiSuKeyColors.first,
-      );
-      expect(controller.themeCustomization.floatingBottomBar, isTrue);
-    });
+        expect(find.byType(ThemeCustomizationScreen), findsOneWidget);
+        expect(
+          find.byKey(const ValueKey('theme-preview-card')),
+          findsOneWidget,
+        );
+        expect(
+          find.byKey(const ValueKey('theme-category-grid')),
+          findsOneWidget,
+        );
+
+        await controller.setThemeCustomization(
+          controller.themeCustomization.copyWith(
+            seedColorArgb: kSukiSuKeyColors.first,
+            floatingBottomBar: true,
+            backgroundBlur: 0.5,
+          ),
+        );
+        await tester.pumpAndSettle();
+        expect(
+          controller.themeCustomization.seedColorArgb,
+          kSukiSuKeyColors.first,
+        );
+        expect(controller.themeCustomization.floatingBottomBar, isTrue);
+        expect(
+          controller.themeCustomization.backgroundBlur,
+          closeTo(0.5, 0.01),
+        );
+      },
+    );
 
     testWidgets(
-      'SukiFloatingBottomBar invokes onSelected for AetherLink tabs',
+      'SukiFloatingBottomBar expands active tab label and switches tabs',
       (tester) async {
         var selected = 0;
         await tester.pumpWidget(
           MaterialApp(
             theme: UsqueTheme.light(),
             home: Scaffold(
-              bottomNavigationBar: SukiFloatingBottomBar(
-                selectedIndex: selected,
-                onSelected: (index) => selected = index,
-                items: const <SukiBottomBarItem>[
-                  SukiBottomBarItem(
-                    icon: Icons.home_outlined,
-                    label: 'Home',
-                    tooltip: 'Home',
-                  ),
-                  SukiBottomBarItem(
-                    icon: Icons.layers_outlined,
-                    label: 'Profiles',
-                    tooltip: 'Profiles',
-                  ),
-                  SukiBottomBarItem(
-                    icon: Icons.hub_outlined,
-                    label: 'Proxy',
-                    tooltip: 'Proxy',
-                  ),
-                  SukiBottomBarItem(
-                    icon: Icons.settings_outlined,
-                    label: 'Settings',
-                    tooltip: 'Settings',
-                  ),
-                ],
+              bottomNavigationBar: StatefulBuilder(
+                builder: (context, setState) => SukiFloatingBottomBar(
+                  selectedIndex: selected,
+                  onSelected: (index) => setState(() => selected = index),
+                  items: const <SukiBottomBarItem>[
+                    SukiBottomBarItem(
+                      icon: Icons.home_outlined,
+                      label: 'Home',
+                      tooltip: 'Home',
+                    ),
+                    SukiBottomBarItem(
+                      icon: Icons.layers_outlined,
+                      label: 'Profiles',
+                      tooltip: 'Profiles',
+                      badgeCount: 2,
+                    ),
+                    SukiBottomBarItem(
+                      icon: Icons.hub_outlined,
+                      label: 'Proxy',
+                      tooltip: 'Proxy',
+                    ),
+                    SukiBottomBarItem(
+                      icon: Icons.settings_outlined,
+                      label: 'Settings',
+                      tooltip: 'Settings',
+                    ),
+                  ],
+                ),
               ),
             ),
           ),
         );
         await tester.pumpAndSettle();
 
-        await tester.tap(find.text('Settings'));
+        // Only the active tab displays its text label (matching SukiSU-Nova).
+        expect(find.text('Home'), findsOneWidget);
+        expect(find.text('Settings'), findsNothing);
+
+        await tester.tap(find.byTooltip('Settings'));
         await tester.pumpAndSettle();
         expect(selected, 3);
+        expect(find.text('Settings'), findsOneWidget);
+        expect(find.text('Home'), findsNothing);
       },
     );
 

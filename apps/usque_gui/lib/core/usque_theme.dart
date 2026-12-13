@@ -131,6 +131,8 @@ class UsqueTokens extends ThemeExtension<UsqueTokens> {
     required this.tint,
     this.cardRadius = UsqueRadii.card,
     this.cardOpacity = 1.0,
+    this.borderlessCards = false,
+    this.hasCustomBackground = false,
   });
 
   /// Page background behind every panel.
@@ -167,8 +169,14 @@ class UsqueTokens extends ThemeExtension<UsqueTokens> {
   /// Corner radius for cards, panels, and dialogs.
   final double cardRadius;
 
-  /// Surface opacity applied to panels and cards (0.40–1.00).
+  /// Surface opacity applied to panels and cards (0.15–1.00).
   final double cardOpacity;
+
+  /// Hides hairline panel borders for SukiSU-Nova tonal surfaces.
+  final bool borderlessCards;
+
+  /// True when a custom background image renders behind transparent scaffolds.
+  final bool hasCustomBackground;
 
   static UsqueTokens of(BuildContext context) {
     final UsqueTokens? tokens = Theme.of(context).extension<UsqueTokens>();
@@ -195,6 +203,8 @@ class UsqueTokens extends ThemeExtension<UsqueTokens> {
     double? tint,
     double? cardRadius,
     double? cardOpacity,
+    bool? borderlessCards,
+    bool? hasCustomBackground,
   }) {
     return UsqueTokens(
       canvas: canvas ?? this.canvas,
@@ -211,6 +221,8 @@ class UsqueTokens extends ThemeExtension<UsqueTokens> {
       tint: tint ?? this.tint,
       cardRadius: cardRadius ?? this.cardRadius,
       cardOpacity: cardOpacity ?? this.cardOpacity,
+      borderlessCards: borderlessCards ?? this.borderlessCards,
+      hasCustomBackground: hasCustomBackground ?? this.hasCustomBackground,
     );
   }
 
@@ -232,6 +244,10 @@ class UsqueTokens extends ThemeExtension<UsqueTokens> {
       tint: t < 0.5 ? tint : other.tint,
       cardRadius: cardRadius + (other.cardRadius - cardRadius) * t,
       cardOpacity: cardOpacity + (other.cardOpacity - cardOpacity) * t,
+      borderlessCards: t < 0.5 ? borderlessCards : other.borderlessCards,
+      hasCustomBackground: t < 0.5
+          ? hasCustomBackground
+          : other.hasCustomBackground,
     );
   }
 
@@ -274,10 +290,17 @@ class UsqueTheme {
   }) {
     final double radius = customization.cardRadius.radius;
     final double opacity = customization.cardOpacity;
+    final bool borderless = customization.borderlessCards;
+    final bool hasBg = customization.hasBackgroundImage;
     if (customization.seedColorArgb == null) {
       return _build(
         _lightScheme,
-        UsqueTokens._light.copyWith(cardRadius: radius, cardOpacity: opacity),
+        UsqueTokens._light.copyWith(
+          cardRadius: radius,
+          cardOpacity: opacity,
+          borderlessCards: borderless,
+          hasCustomBackground: hasBg,
+        ),
       );
     }
     final ColorScheme seeded = ColorScheme.fromSeed(
@@ -294,6 +317,8 @@ class UsqueTheme {
       ringTrack: seeded.surfaceContainerHighest,
       cardRadius: radius,
       cardOpacity: opacity,
+      borderlessCards: borderless,
+      hasCustomBackground: hasBg,
     );
     return _build(seeded, tokens);
   }
@@ -303,6 +328,8 @@ class UsqueTheme {
   }) {
     final double radius = customization.cardRadius.radius;
     final double opacity = customization.cardOpacity;
+    final bool borderless = customization.borderlessCards;
+    final bool hasBg = customization.hasBackgroundImage;
     ColorScheme scheme;
     UsqueTokens tokens;
     if (customization.seedColorArgb == null) {
@@ -310,6 +337,8 @@ class UsqueTheme {
       tokens = UsqueTokens._dark.copyWith(
         cardRadius: radius,
         cardOpacity: opacity,
+        borderlessCards: borderless,
+        hasCustomBackground: hasBg,
       );
     } else {
       scheme = ColorScheme.fromSeed(
@@ -327,6 +356,8 @@ class UsqueTheme {
         ringTrack: scheme.surfaceContainerHighest,
         cardRadius: radius,
         cardOpacity: opacity,
+        borderlessCards: borderless,
+        hasCustomBackground: hasBg,
       );
     }
     if (customization.amoledDark) {
@@ -622,7 +653,9 @@ class UsqueTheme {
       useMaterial3: true,
       colorScheme: scheme,
       brightness: scheme.brightness,
-      scaffoldBackgroundColor: tokens.canvas,
+      scaffoldBackgroundColor: tokens.hasCustomBackground
+          ? Colors.transparent
+          : tokens.canvas,
       canvasColor: tokens.canvas,
       splashFactory: InkSparkle.splashFactory,
       visualDensity: VisualDensity.standard,
@@ -641,7 +674,9 @@ class UsqueTheme {
         clipBehavior: Clip.antiAlias,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(tokens.cardRadius),
-          side: BorderSide(color: tokens.hairline),
+          side: tokens.borderlessCards
+              ? BorderSide.none
+              : BorderSide(color: tokens.hairline),
         ),
       ),
       inputDecorationTheme: InputDecorationTheme(
@@ -716,7 +751,9 @@ class UsqueTheme {
         ),
       ),
       navigationRailTheme: NavigationRailThemeData(
-        backgroundColor: tokens.canvas,
+        backgroundColor: tokens.hasCustomBackground
+            ? Colors.transparent
+            : tokens.canvas,
         indicatorColor: scheme.primary.withValues(alpha: tokens.tint),
         indicatorShape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(UsqueRadii.control),
@@ -737,7 +774,11 @@ class UsqueTheme {
       ),
       navigationBarTheme: NavigationBarThemeData(
         height: 66,
-        backgroundColor: scheme.surface,
+        backgroundColor: tokens.hasCustomBackground
+            ? scheme.surface.withValues(
+                alpha: tokens.cardOpacity.clamp(0.76, 0.94),
+              )
+            : scheme.surface,
         surfaceTintColor: Colors.transparent,
         elevation: 0,
         indicatorColor: scheme.primary.withValues(alpha: tokens.tint),

@@ -232,6 +232,7 @@ final class DesktopIntegration: NSObject, NSWindowDelegate, UNUserNotificationCe
     case "showTrayNotification": showNotification(values, result: result)
     case "readChainConfigurations": readConfigurations(result)
     case "readWarpConfiguration": readWarpConfiguration(result)
+    case "pickThemeBackgroundImage": pickThemeBackgroundImage(result)
     case "selectDiagnosticsDestination":
       selectDestination(name: "usque-diagnostics.zip", title: "Export diagnostics", type: .zip, result: result)
     case "selectWarpSecretDestination":
@@ -487,6 +488,23 @@ final class DesktopIntegration: NSObject, NSWindowDelegate, UNUserNotificationCe
           }
         }
       }
+    }
+  }
+
+  private func pickThemeBackgroundImage(_ result: @escaping FlutterResult) {
+    guard !dialogOpen, let window else {
+      result(FlutterError(code: "THEME_BG_BUSY", message: text("A file picker is already open."), details: nil)); return
+    }
+    dialogOpen = true
+    showWindow()
+    let panel = NSOpenPanel()
+    panel.allowsMultipleSelection = false
+    panel.canChooseDirectories = false
+    panel.canChooseFiles = true
+    panel.allowedContentTypes = [.image]
+    panel.beginSheetModal(for: window) { [weak self] response in
+      self?.dialogOpen = false
+      result(response == .OK ? panel.url?.path : nil)
     }
   }
 

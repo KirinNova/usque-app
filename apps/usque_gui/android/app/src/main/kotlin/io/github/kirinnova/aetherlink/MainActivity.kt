@@ -147,6 +147,55 @@ class MainActivity : FlutterFragmentActivity() {
                 }
             }
         }
+    private var pendingThemeBackgroundResult: MethodChannel.Result? = null
+    private val themeBackgroundImagePicker =
+        registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+            val result = pendingThemeBackgroundResult ?: return@registerForActivityResult
+            if (uri == null) {
+                pendingThemeBackgroundResult = null
+                result.success(null)
+                return@registerForActivityResult
+            }
+            try {
+                identityExecutor.execute {
+                    val savedPath =
+                        runCatching {
+                            val target = File(filesDir, "theme_background.img")
+                            val temp = File(filesDir, "theme_background.img.tmp")
+                            contentResolver.openInputStream(uri)?.use { input ->
+                                temp.outputStream().use { output ->
+                                    val buffer = ByteArray(16 * 1024)
+                                    var total = 0L
+                                    while (true) {
+                                        val read = input.read(buffer)
+                                        if (read <= 0) break
+                                        total += read
+                                        if (total > 25L * 1024L * 1024L) {
+                                            throw IllegalStateException("Background image exceeds 25MB limit.")
+                                        }
+                                        output.write(buffer, 0, read)
+                                    }
+                                }
+                            } ?: throw IllegalStateException("Unable to open selected image.")
+                            if (target.exists()) target.delete()
+                            if (!temp.renameTo(target)) {
+                                temp.copyTo(target, overwrite = true)
+                                temp.delete()
+                            }
+                            target.absolutePath
+                        }.getOrNull()
+                    runOnUiThread {
+                        if (!isDestroyed && pendingThemeBackgroundResult === result) {
+                            pendingThemeBackgroundResult = null
+                            result.success(savedPath)
+                        }
+                    }
+                }
+            } catch (_: RejectedExecutionException) {
+                pendingThemeBackgroundResult = null
+                result.success(null)
+            }
+        }
     private var pendingConfigurationFileResult: MethodChannel.Result? = null
     private val configurationFilePicker =
         registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
@@ -550,6 +599,18 @@ class MainActivity : FlutterFragmentActivity() {
                         result.error("IMPORT_FILE_UNAVAILABLE", "No Android document provider is available.", null)
                     }
                 }
+            } else if (call.method == "pickThemeBackgroundImage") {
+                if (pendingThemeBackgroundResult != null) {
+                    result.error("THEME_BG_BUSY", "An image picker is already open.", null)
+                } else {
+                    pendingThemeBackgroundResult = result
+                    try {
+                        themeBackgroundImagePicker.launch(arrayOf("image/*"))
+                    } catch (_: Exception) {
+                        pendingThemeBackgroundResult = null
+                        result.success(null)
+                    }
+                }
             } else if (call.method == "updatePlatformLocale") {
                 updatePlatformLocale(call.argument<String>("catalog_id"), result)
             } else {
@@ -629,6 +690,8 @@ class MainActivity : FlutterFragmentActivity() {
         protonVerificationWindow.hostStopped()
         pendingChainFileResult?.success(null)
         pendingChainFileResult = null
+        pendingThemeBackgroundResult?.success(null)
+        pendingThemeBackgroundResult = null
         pendingConfigurationFileResult?.success(null)
         pendingConfigurationFileResult = null
         permissionCoordinator.destroy()

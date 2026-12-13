@@ -8,6 +8,7 @@ import 'package:flutter/services.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../core/frontend_presentation.dart';
+import '../core/theme_strings.dart';
 import '../models/app_models.dart';
 import '../state/app_controller.dart';
 import '../widgets/chain_proxy_entry.dart';
@@ -154,6 +155,87 @@ class _ProxyScreenState extends State<ProxyScreen> {
     return InternetAddress.tryParse(text)?.type != expected
         ? strings.get(ipv4 ? 'invalid_ipv4' : 'invalid_ipv6')
         : null;
+  }
+
+  bool _isRecommendedAuto(UsqueProfile profile) {
+    final p = profile.proxy;
+    final f = profile.frontends;
+    final tunnelOk = !widget.controller.tunnelOutputSupported || f.tunnel;
+    return tunnelOk &&
+        f.socks5 &&
+        f.http &&
+        !p.hasCustomSocksListeners &&
+        !p.hasCustomHttpListeners &&
+        p.socksIpv4 == '127.0.0.1' &&
+        p.socksIpv6 == '::1' &&
+        p.socksPort == 1080 &&
+        p.httpIpv4 == '127.0.0.1' &&
+        p.httpIpv6 == '::1' &&
+        p.httpPort == 8080 &&
+        p.dnsMode == ProxyDnsMode.remote &&
+        profile.transport == TransportPolicy.automatic &&
+        profile.ipPolicy == IpPolicy.automatic &&
+        profile.endpointSelection == EndpointSelection.automatic &&
+        profile.mtu == defaultMtu;
+  }
+
+  Future<void> _applyAutoConfigure() async {
+    if (_saving) return;
+    final profile = widget.controller.activeProfile;
+    final ts = ThemeStrings(widget.controller.strings.catalogId);
+    setState(() {
+      _saving = true;
+      _saveError = null;
+      _saved = false;
+      _validationError = null;
+    });
+    final updated = profile.copyWith(
+      transport: TransportPolicy.automatic,
+      ipPolicy: IpPolicy.automatic,
+      endpointSelection: EndpointSelection.automatic,
+      mtu: defaultMtu,
+      frontends: profile.frontends.copyWith(
+        tunnel: widget.controller.tunnelOutputSupported,
+        socks5: true,
+        http: true,
+      ),
+      proxy: profile.proxy.copyWith(
+        socksIpv4: '127.0.0.1',
+        socksIpv6: '::1',
+        socksPort: 1080,
+        httpIpv4: '127.0.0.1',
+        httpIpv6: '::1',
+        httpPort: 8080,
+        dnsMode: ProxyDnsMode.remote,
+      ),
+    );
+    final applied = await widget.controller.saveNetwork(
+      updated,
+      changedFields: const <String>[
+        'transport',
+        'ip_policy',
+        'endpoint',
+        'mtu',
+        'frontends',
+        'proxy.socks5_listeners',
+        'proxy.http_listeners',
+        'proxy.dns_mode',
+      ],
+    );
+    if (!mounted) return;
+    setState(() {
+      _saving = false;
+      _saved = applied;
+      if (applied) _load(widget.controller.activeProfile.proxy);
+      _saveError = applied
+          ? null
+          : widget.controller.strings.get('changes_failed');
+    });
+    if (applied) {
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(SnackBar(content: Text(ts.proxyAutoApplied)));
+    }
   }
 
   Future<void> _save() async {
@@ -307,6 +389,12 @@ class _ProxyScreenState extends State<ProxyScreen> {
                   PanelStack(
                     spacing: 32,
                     children: [
+                      _ProxyAutoSetupPanel(
+                        ts: ThemeStrings(strings.catalogId),
+                        isAutoActive: _isRecommendedAuto(profile),
+                        busy: _saving,
+                        onAutoConfigure: _applyAutoConfigure,
+                      ),
                       ContentGroup(
                         title: strings.get('proxy_exit_group'),
                         children: [
@@ -732,4 +820,169 @@ class _AuthPanelState extends State<_AuthPanel> {
     _authError = null;
     _resultMessage = null;
   });
+}
+
+class _ProxyAutoSetupPanel extends StatelessWidget {
+  const _ProxyAutoSetupPanel({
+    required this.ts,
+    required this.isAutoActive,
+    required this.busy,
+    required this.onAutoConfigure,
+  });
+
+  final ThemeStrings ts;
+  final bool isAutoActive;
+  final bool busy;
+  final VoidCallback onAutoConfigure;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    return Panel(
+      key: const ValueKey('proxy-auto-setup-panel'),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: <Widget>[
+          Row(
+            children: <Widget>[
+              Container(
+                width: 36,
+                height: 36,
+                decoration: BoxDecoration(
+                  color: scheme.primary.withValues(alpha: 0.14),
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                child: Icon(
+                  LucideIcons.wandSparkles,
+                  size: 18,
+                  color: scheme.primary,
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Text(
+                  ts.proxyAutoTitle,
+                  style: theme.textTheme.titleMedium,
+                ),
+              ),
+              const SizedBox(width: 8),
+              Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 10,
+                  vertical: 4,
+                ),
+                decoration: BoxDecoration(
+                  color: isAutoActive
+                      ? scheme.primaryContainer
+                      : scheme.surfaceContainerHigh,
+                  borderRadius: BorderRadius.circular(999),
+                ),
+                child: Text(
+                  isAutoActive
+                      ? ts.proxyAutoActiveBadge
+                      : ts.proxyAutoCustomBadge,
+                  style: theme.textTheme.labelSmall?.copyWith(
+                    letterSpacing: 0,
+                    color: isAutoActive
+                        ? scheme.onPrimaryContainer
+                        : scheme.onSurfaceVariant,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 10),
+          Text(
+            ts.proxyAutoSubtitle,
+            style: theme.textTheme.bodySmall?.copyWith(
+              color: scheme.onSurfaceVariant,
+            ),
+          ),
+          const SizedBox(height: 12),
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: <Widget>[
+              FilledButton.icon(
+                key: const ValueKey('proxy-auto-configure'),
+                onPressed: busy ? null : onAutoConfigure,
+                icon: Icon(
+                  isAutoActive ? LucideIcons.circleCheck : LucideIcons.sparkles,
+                  size: 17,
+                ),
+                label: Text(
+                  isAutoActive
+                      ? ts.proxyAutoAlreadyOptimal
+                      : ts.proxyAutoButton,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          Theme(
+            data: theme.copyWith(dividerColor: Colors.transparent),
+            child: ExpansionTile(
+              key: const ValueKey('proxy-usage-guide'),
+              tilePadding: EdgeInsets.zero,
+              childrenPadding: const EdgeInsets.only(bottom: 6),
+              leading: Icon(
+                LucideIcons.circleHelp,
+                size: 18,
+                color: scheme.primary,
+              ),
+              title: Text(
+                ts.proxyGuideTitle,
+                style: theme.textTheme.titleSmall,
+              ),
+              children: <Widget>[
+                _GuideRow(text: ts.proxyGuideTunnel),
+                const SizedBox(height: 6),
+                _GuideRow(text: ts.proxyGuideLocal),
+                const SizedBox(height: 6),
+                _GuideRow(text: ts.proxyGuideChain),
+                const SizedBox(height: 6),
+                _GuideRow(text: ts.proxyGuideStability),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _GuideRow extends StatelessWidget {
+  const _GuideRow({required this.text});
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: <Widget>[
+        Padding(
+          padding: const EdgeInsets.only(top: 6),
+          child: Container(
+            width: 5,
+            height: 5,
+            decoration: BoxDecoration(
+              color: theme.colorScheme.primary,
+              shape: BoxShape.circle,
+            ),
+          ),
+        ),
+        const SizedBox(width: 10),
+        Expanded(
+          child: Text(
+            text,
+            style: theme.textTheme.bodySmall?.copyWith(
+              color: theme.colorScheme.onSurfaceVariant,
+            ),
+          ),
+        ),
+      ],
+    );
+  }
 }

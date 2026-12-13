@@ -171,6 +171,44 @@ std::optional<flutter::EncodableMap> ReadWarpConfiguration(
   return file;
 }
 
+std::optional<std::string> PickThemeBackgroundImage(HWND owner) {
+  IFileOpenDialog* dialog = nullptr;
+  if (FAILED(CoCreateInstance(CLSID_FileOpenDialog, nullptr, CLSCTX_INPROC_SERVER,
+                              IID_PPV_ARGS(&dialog)))) {
+    return std::nullopt;
+  }
+  const COMDLG_FILTERSPEC filters[] = {
+      {L"Image files (*.png;*.jpg;*.jpeg;*.webp;*.bmp)",
+       L"*.png;*.jpg;*.jpeg;*.webp;*.bmp"},
+      {L"All files", L"*.*"}};
+  dialog->SetFileTypes(2, filters);
+  DWORD options = 0;
+  dialog->GetOptions(&options);
+  dialog->SetOptions(options | FOS_FILEMUSTEXIST | FOS_PATHMUSTEXIST |
+                     FOS_FORCEFILESYSTEM);
+  const HRESULT shown = dialog->Show(owner);
+  IShellItem* item = nullptr;
+  if (SUCCEEDED(shown)) dialog->GetResult(&item);
+  dialog->Release();
+  if (item == nullptr) return std::nullopt;
+  PWSTR wide_path = nullptr;
+  std::optional<std::string> utf8_path;
+  if (SUCCEEDED(item->GetDisplayName(SIGDN_FILESYSPATH, &wide_path)) &&
+      wide_path != nullptr) {
+    const int size = ::WideCharToMultiByte(CP_UTF8, 0, wide_path, -1, nullptr,
+                                           0, nullptr, nullptr);
+    if (size > 1) {
+      std::string out(static_cast<size_t>(size - 1), '\0');
+      ::WideCharToMultiByte(CP_UTF8, 0, wide_path, -1, out.data(), size,
+                            nullptr, nullptr);
+      utf8_path = std::move(out);
+    }
+    ::CoTaskMemFree(wide_path);
+  }
+  item->Release();
+  return utf8_path;
+}
+
 constexpr UINT kEngineIpcComplete = WM_APP + 17;
 constexpr UINT kEngineEventAvailable = WM_APP + 18;
 constexpr UINT kTrayCallback = WM_APP + 19;
@@ -460,6 +498,21 @@ bool FlutterWindow::OnCreate() {
         if (call.method_name() == "cancelProtonHumanVerification") {
           proton_verification_->Cancel();
           result->Success();
+          return;
+        }
+        if (call.method_name() == "pickThemeBackgroundImage") {
+          if (file_picker_busy_) {
+            result->Error("THEME_BG_BUSY", "A file picker is already open.");
+            return;
+          }
+          file_picker_busy_ = true;
+          auto picked = PickThemeBackgroundImage(GetHandle());
+          file_picker_busy_ = false;
+          if (picked) {
+            result->Success(flutter::EncodableValue(*picked));
+          } else {
+            result->Success();
+          }
           return;
         }
         if (call.method_name() == "readWarpConfiguration") {
