@@ -337,10 +337,14 @@ jobs:
           }
           beforeSettings { settings ->
             prependMirror(settings.pluginManagement.repositories)
+            settings.pluginManagement.repositories.gradlePluginPortal()
+            settings.pluginManagement.repositories.google()
             rewriteMavenCentral(settings.dependencyResolutionManagement.repositories)
           }
           allprojects {
             prependMirror(buildscript.repositories)
+            buildscript.repositories.gradlePluginPortal()
+            buildscript.repositories.google()
             rewriteMavenCentral(repositories)
           }
           EOF
