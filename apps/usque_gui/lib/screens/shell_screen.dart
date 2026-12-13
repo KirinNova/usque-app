@@ -14,6 +14,7 @@ import '../widgets/controller_selector.dart';
 import '../widgets/desktop_shortcuts.dart';
 import '../widgets/section_navigator.dart';
 import '../widgets/suki_floating_bottom_bar.dart';
+import '../widgets/theme_image_crop_dialog.dart';
 import '../widgets/usque_logo.dart';
 import 'diagnostics_screen.dart';
 import 'home_screen.dart';
@@ -731,6 +732,7 @@ class _ShellScreenState extends State<ShellScreen> {
                           leading: _RailLeading(
                             extended: extended,
                             title: themeCustomization.effectiveHomeTitle,
+                            themeCustomization: themeCustomization,
                           ),
                           destinations:
                               List<NavigationRailDestination>.generate(
@@ -794,10 +796,15 @@ class _ShellScreenState extends State<ShellScreen> {
 /// extended. Theme is chosen in Settings, so the compact rail only keeps the
 /// spacing above its first destination.
 class _RailLeading extends StatelessWidget {
-  const _RailLeading({required this.extended, required this.title});
+  const _RailLeading({
+    required this.extended,
+    required this.title,
+    required this.themeCustomization,
+  });
 
   final bool extended;
   final String title;
+  final ThemeCustomization themeCustomization;
 
   @override
   Widget build(BuildContext context) {
@@ -818,7 +825,24 @@ class _RailLeading extends StatelessWidget {
           children: <Widget>[
             SizedBox(
               width: _railMinWidth,
-              child: Center(child: const UsqueLogo(size: _railLogoSize)),
+              child: Center(
+                child: themeCustomization.hasCustomIcon
+                    ? ClipOval(
+                        child: SizedBox(
+                          width: _railLogoSize,
+                          height: _railLogoSize,
+                          child: CroppedThemeImage(
+                            path: themeCustomization.customIconImagePath,
+                            cropX: themeCustomization.customIconCropX,
+                            cropY: themeCustomization.customIconCropY,
+                            cropScale: themeCustomization.customIconCropScale,
+                            quarterTurns:
+                                themeCustomization.customIconQuarterTurns,
+                          ),
+                        ),
+                      )
+                    : const UsqueLogo(size: _railLogoSize),
+              ),
             ),
             Expanded(
               child: Text(

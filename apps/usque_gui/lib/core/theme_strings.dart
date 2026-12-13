@@ -283,9 +283,9 @@ class ThemeStrings {
 
   // Proxy auto-configure, stability & usage guide
   String get proxyAutoTitle =>
-      _pick('Auto configuration', '自动配置（默认）', '自動設定（預設）');
+      _pick('Proxy configuration mode', '代理配置模式', '代理設定模式');
   String get proxyAutoActiveBadge => _pick('Auto', '自动模式', '自動模式');
-  String get proxyAutoCustomBadge => _pick('Custom', '已自定义', '已自訂');
+  String get proxyAutoCustomBadge => _pick('Manual', '手动模式', '手動模式');
   String get proxyAutoSubtitle => _pick(
     'Uses HTTP/3 with automatic HTTP/2 fallback, smart IPv4/IPv6 selection, encrypted remote DNS, and safe local SOCKS5/HTTP listeners for stable connections.',
     '默认启用自动协议回退（HTTP/3 优先，弱网自动切 HTTP/2）、智能 IPv4/IPv6 选路、防泄露远端 DNS 与本机安全回环监听，保障连接稳定。',
