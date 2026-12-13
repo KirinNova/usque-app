@@ -176,7 +176,7 @@ class _ProxyScreenState extends State<ProxyScreen> {
         profile.transport == TransportPolicy.automatic &&
         profile.ipPolicy == IpPolicy.automatic &&
         profile.endpointSelection == EndpointSelection.automatic &&
-        profile.mtu == defaultMtu;
+        profile.mtu == UsqueProfile.defaultMtu;
   }
 
   Future<void> _applyAutoConfigure() async {
@@ -193,7 +193,7 @@ class _ProxyScreenState extends State<ProxyScreen> {
       transport: TransportPolicy.automatic,
       ipPolicy: IpPolicy.automatic,
       endpointSelection: EndpointSelection.automatic,
-      mtu: defaultMtu,
+      mtu: UsqueProfile.defaultMtu,
       frontends: profile.frontends.copyWith(
         tunnel: widget.controller.tunnelOutputSupported,
         socks5: true,

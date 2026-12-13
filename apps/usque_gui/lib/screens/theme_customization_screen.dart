@@ -80,7 +80,7 @@ class _ThemeCustomizationScreenState extends State<ThemeCustomizationScreen> {
     required ThemePreference mode,
     required bool amoled,
   }) async {
-    await controller.setThemePreference(mode);
+    await controller.setTheme(mode);
     if (controller.themeCustomization.amoledDark != amoled) {
       await controller.setThemeCustomization(
         controller.themeCustomization.copyWith(amoledDark: amoled),
@@ -600,7 +600,7 @@ class _ThemeCustomizationScreenState extends State<ThemeCustomizationScreen> {
     if (confirmed != true || !mounted) return;
     _homeTitleController.text = '';
     await controller.resetThemeCustomization();
-    await controller.setThemePreference(ThemePreference.system);
+    await controller.setTheme(ThemePreference.system);
     _showSnack(ts.resetDone);
   }
 
@@ -610,7 +610,7 @@ class _ThemeCustomizationScreenState extends State<ThemeCustomizationScreen> {
     required ThemeCustomization custom,
   }) async {
     _homeTitleController.text = custom.customHomeTitle;
-    await controller.setThemePreference(mode);
+    await controller.setTheme(mode);
     await controller.setThemeCustomization(custom);
     _showSnack(ts.presetApplied);
   }
