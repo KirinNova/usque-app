@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -83,11 +82,13 @@ class _ThemeCustomizationScreenState extends State<ThemeCustomizationScreen> {
     ThemeStrings ts, {
     required String imagePath,
     required ThemeCropRatio initialRatio,
+    bool circularPreview = false,
   }) {
     return showThemeImageCropDialog(
       context,
       imagePath: imagePath,
       initialRatio: initialRatio,
+      circularPreview: circularPreview,
       title: ts.cropDialogTitle,
       hint: ts.cropDialogHint,
       screenRatioLabel: ts.cropRatioScreen,
@@ -151,6 +152,7 @@ class _ThemeCustomizationScreenState extends State<ThemeCustomizationScreen> {
       ts,
       imagePath: imagePath,
       initialRatio: ThemeCropRatio.square,
+      circularPreview: true,
     );
     if (crop == null || !mounted) return;
     await controller.setThemeCustomization(
@@ -822,7 +824,13 @@ class _ThemeCustomizationScreenState extends State<ThemeCustomizationScreen> {
             children: <Widget>[
               Row(
                 children: <Widget>[
-                  _BackgroundThumbnail(path: custom.backgroundImagePath),
+                  _BackgroundThumbnail(
+                    path: custom.backgroundImagePath,
+                    cropX: custom.backgroundCropX,
+                    cropY: custom.backgroundCropY,
+                    cropScale: custom.backgroundCropScale,
+                    quarterTurns: custom.backgroundQuarterTurns,
+                  ),
                   const SizedBox(width: 14),
                   Expanded(
                     child: Column(
@@ -1023,7 +1031,13 @@ class _ThemeCustomizationScreenState extends State<ThemeCustomizationScreen> {
             children: <Widget>[
               Row(
                 children: <Widget>[
-                  _BackgroundThumbnail(path: custom.homeCardImagePath),
+                  _BackgroundThumbnail(
+                    path: custom.homeCardImagePath,
+                    cropX: custom.homeCardCropX,
+                    cropY: custom.homeCardCropY,
+                    cropScale: custom.homeCardCropScale,
+                    quarterTurns: custom.homeCardQuarterTurns,
+                  ),
                   const SizedBox(width: 14),
                   Expanded(
                     child: Column(
@@ -1089,7 +1103,14 @@ class _ThemeCustomizationScreenState extends State<ThemeCustomizationScreen> {
             children: <Widget>[
               Row(
                 children: <Widget>[
-                  _BackgroundThumbnail(path: custom.customIconImagePath),
+                  _BackgroundThumbnail(
+                    path: custom.customIconImagePath,
+                    cropX: custom.customIconCropX,
+                    cropY: custom.customIconCropY,
+                    cropScale: custom.customIconCropScale,
+                    quarterTurns: custom.customIconQuarterTurns,
+                    circular: true,
+                  ),
                   const SizedBox(width: 14),
                   Expanded(
                     child: Column(
@@ -1453,15 +1474,37 @@ class _MiniPhonePreview extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: <Widget>[
                 SizedBox(height: 4 * scale),
-                Text(
-                  custom.effectiveHomeTitle,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    fontSize: 8.5 * scale,
-                    fontWeight: FontWeight.w700,
-                    color: scheme.onSurface,
-                  ),
+                Row(
+                  children: <Widget>[
+                    if (custom.hasCustomIcon) ...<Widget>[
+                      ClipOval(
+                        child: SizedBox(
+                          width: 12 * scale,
+                          height: 12 * scale,
+                          child: CroppedThemeImage(
+                            path: custom.customIconImagePath,
+                            cropX: custom.customIconCropX,
+                            cropY: custom.customIconCropY,
+                            cropScale: custom.customIconCropScale,
+                            quarterTurns: custom.customIconQuarterTurns,
+                          ),
+                        ),
+                      ),
+                      SizedBox(width: 3 * scale),
+                    ],
+                    Expanded(
+                      child: Text(
+                        custom.effectiveHomeTitle,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          fontSize: 8.5 * scale,
+                          fontWeight: FontWeight.w700,
+                          color: scheme.onSurface,
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
                 SizedBox(height: 5 * scale),
                 // Expressive primary hero card with concentric circles
@@ -2304,8 +2347,21 @@ class _SliderTile extends StatelessWidget {
 }
 
 class _BackgroundThumbnail extends StatelessWidget {
-  const _BackgroundThumbnail({required this.path});
+  const _BackgroundThumbnail({
+    required this.path,
+    this.cropX = 0.0,
+    this.cropY = 0.0,
+    this.cropScale = 1.0,
+    this.quarterTurns = 0,
+    this.circular = false,
+  });
+
   final String path;
+  final double cropX;
+  final double cropY;
+  final double cropScale;
+  final int quarterTurns;
+  final bool circular;
 
   @override
   Widget build(BuildContext context) {
@@ -2316,16 +2372,23 @@ class _BackgroundThumbnail extends StatelessWidget {
       height: 58,
       decoration: BoxDecoration(
         color: scheme.surfaceContainerHighest,
-        borderRadius: BorderRadius.circular(14),
+        shape: circular ? BoxShape.circle : BoxShape.rectangle,
+        borderRadius: circular ? null : BorderRadius.circular(14),
       ),
       clipBehavior: Clip.antiAlias,
       child: trimmed.isEmpty
           ? Icon(LucideIcons.image, size: 22, color: scheme.onSurfaceVariant)
-          : Image.file(
-              File(trimmed),
-              fit: BoxFit.cover,
-              errorBuilder: (_, _, _) =>
-                  Icon(LucideIcons.imageOff, size: 22, color: scheme.error),
+          : CroppedThemeImage(
+              path: trimmed,
+              cropX: cropX,
+              cropY: cropY,
+              cropScale: cropScale,
+              quarterTurns: quarterTurns,
+              fallback: Icon(
+                LucideIcons.imageOff,
+                size: 22,
+                color: scheme.error,
+              ),
             ),
     );
   }

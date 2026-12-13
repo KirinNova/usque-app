@@ -838,6 +838,7 @@ class _RailLeading extends StatelessWidget {
                             cropScale: themeCustomization.customIconCropScale,
                             quarterTurns:
                                 themeCustomization.customIconQuarterTurns,
+                            fallback: const UsqueLogo(size: _railLogoSize),
                           ),
                         ),
                       )

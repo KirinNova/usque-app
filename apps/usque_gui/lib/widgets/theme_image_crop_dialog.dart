@@ -60,6 +60,7 @@ class CroppedThemeImage extends StatelessWidget {
     this.blur = 0.0,
     this.maxBlurSigma = 24.0,
     this.dim = 0.0,
+    this.fallback,
     super.key,
   });
 
@@ -71,11 +72,13 @@ class CroppedThemeImage extends StatelessWidget {
   final double blur;
   final double maxBlurSigma;
   final double dim;
+  final Widget? fallback;
 
   @override
   Widget build(BuildContext context) {
     final trimmed = path.trim();
-    if (trimmed.isEmpty) return const SizedBox.shrink();
+    final emptyWidget = fallback ?? const SizedBox.shrink();
+    if (trimmed.isEmpty) return emptyWidget;
 
     final alignment = Alignment(cropX.clamp(-1.0, 1.0), cropY.clamp(-1.0, 1.0));
     Widget image = Image.file(
@@ -84,7 +87,8 @@ class CroppedThemeImage extends StatelessWidget {
       alignment: alignment,
       width: double.infinity,
       height: double.infinity,
-      errorBuilder: (_, _, _) => const SizedBox.shrink(),
+      gaplessPlayback: true,
+      errorBuilder: (_, _, _) => emptyWidget,
     );
 
     final turns = ((quarterTurns % 4) + 4) % 4;
@@ -146,6 +150,7 @@ Future<ThemeImageCropResult?> showThemeImageCropDialog(
   double initialCropY = 0.0,
   double initialCropScale = 1.0,
   int initialQuarterTurns = 0,
+  bool circularPreview = false,
 }) {
   return Navigator.of(context, rootNavigator: true).push<ThemeImageCropResult>(
     MaterialPageRoute<ThemeImageCropResult>(
@@ -166,6 +171,7 @@ Future<ThemeImageCropResult?> showThemeImageCropDialog(
         initialCropY: initialCropY,
         initialCropScale: initialCropScale,
         initialQuarterTurns: initialQuarterTurns,
+        circularPreview: circularPreview,
       ),
     ),
   );
@@ -188,6 +194,7 @@ class _ThemeImageCropScreen extends StatefulWidget {
     required this.initialCropY,
     required this.initialCropScale,
     required this.initialQuarterTurns,
+    required this.circularPreview,
   });
 
   final String imagePath;
@@ -205,6 +212,7 @@ class _ThemeImageCropScreen extends StatefulWidget {
   final double initialCropY;
   final double initialCropScale;
   final int initialQuarterTurns;
+  final bool circularPreview;
 
   @override
   State<_ThemeImageCropScreen> createState() => _ThemeImageCropScreenState();
@@ -381,9 +389,11 @@ class _ThemeImageCropScreenState extends State<_ThemeImageCropScreen> {
                                 cropScale: _cropScale,
                                 quarterTurns: _quarterTurns,
                               ),
-                              const IgnorePointer(
+                              IgnorePointer(
                                 child: CustomPaint(
-                                  painter: _CropRuleOfThirdsPainter(),
+                                  painter: _CropRuleOfThirdsPainter(
+                                    circular: widget.circularPreview,
+                                  ),
                                 ),
                               ),
                             ],
@@ -490,10 +500,33 @@ class _ThemeImageCropScreenState extends State<_ThemeImageCropScreen> {
 }
 
 class _CropRuleOfThirdsPainter extends CustomPainter {
-  const _CropRuleOfThirdsPainter();
+  const _CropRuleOfThirdsPainter({this.circular = false});
+
+  final bool circular;
 
   @override
   void paint(Canvas canvas, Size size) {
+    if (circular) {
+      final radius = (size.shortestSide / 2) - 4;
+      final center = Offset(size.width / 2, size.height / 2);
+      final veilPath = Path()
+        ..addRect(Offset.zero & size)
+        ..addOval(Rect.fromCircle(center: center, radius: radius))
+        ..fillType = PathFillType.evenOdd;
+      canvas.drawPath(
+        veilPath,
+        Paint()..color = Colors.black.withValues(alpha: 0.45),
+      );
+      canvas.drawCircle(
+        center,
+        radius,
+        Paint()
+          ..color = Colors.white.withValues(alpha: 0.85)
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 2.0,
+      );
+      return;
+    }
     final linePaint = Paint()
       ..color = Colors.white.withValues(alpha: 0.34)
       ..strokeWidth = 1.0;
@@ -553,5 +586,6 @@ class _CropRuleOfThirdsPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
+  bool shouldRepaint(covariant _CropRuleOfThirdsPainter oldDelegate) =>
+      oldDelegate.circular != circular;
 }
