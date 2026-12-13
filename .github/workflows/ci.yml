@@ -314,6 +314,22 @@ jobs:
       - name: Run Android application unit tests, ktlint, and lint
         working-directory: apps/usque_gui/android
         run: |
+          set -euo pipefail
+          mkdir -p "$HOME/.gradle/init.d"
+          cat <<'EOF' > "$HOME/.gradle/init.d/maven-mirror.gradle"
+          gradle.beforeProject { project ->
+            project.buildscript.repositories.addFirst(
+              project.buildscript.repositories.maven {
+                url = "https://maven-central.storage-download.googleapis.com/maven2/"
+              }
+            )
+            project.repositories.addFirst(
+              project.repositories.maven {
+                url = "https://maven-central.storage-download.googleapis.com/maven2/"
+              }
+            )
+          }
+          EOF
           chmod +x gradlew
           ./gradlew --no-daemon :app:ktlintCheck :app:testDebugUnitTest :app:lintDebug
 
