@@ -56,6 +56,7 @@ class _ProxyScreenState extends State<ProxyScreen> {
   final _focus = List.generate(6, (_) => FocusNode());
   final _listeners = List.generate(2, (_) => TextEditingController());
   bool _customSocks = false, _customHttp = false;
+  bool _manualModeSelected = false;
   late List<Object> _baseline;
   late String _editingAccountId;
   bool _saving = false;
@@ -135,10 +136,25 @@ class _ProxyScreenState extends State<ProxyScreen> {
   void _edited() {
     if (_loading || _saving) return;
     setState(() {
+      _manualModeSelected = true;
       _saved = false;
       _validationError = null;
       _saveError = null;
     });
+  }
+
+  void _selectManualMode() {
+    setState(() => _manualModeSelected = true);
+    _focus[2].requestFocus();
+    final ctx = _focus[2].context;
+    if (ctx != null) {
+      unawaited(
+        Scrollable.ensureVisible(
+          ctx,
+          duration: const Duration(milliseconds: 220),
+        ),
+      );
+    }
   }
 
   String? _validate(int index, String? value) {
@@ -226,7 +242,10 @@ class _ProxyScreenState extends State<ProxyScreen> {
     setState(() {
       _saving = false;
       _saved = applied;
-      if (applied) _load(widget.controller.activeProfile.proxy);
+      if (applied) {
+        _manualModeSelected = false;
+        _load(widget.controller.activeProfile.proxy);
+      }
       _saveError = applied
           ? null
           : widget.controller.strings.get('changes_failed');
@@ -391,9 +410,13 @@ class _ProxyScreenState extends State<ProxyScreen> {
                     children: [
                       _ProxyAutoSetupPanel(
                         ts: ThemeStrings(strings.catalogId),
-                        isAutoActive: _isRecommendedAuto(profile),
+                        isAutoActive:
+                            _isRecommendedAuto(profile) &&
+                            !_manualModeSelected &&
+                            !_dirty,
                         busy: _saving,
-                        onAutoConfigure: _applyAutoConfigure,
+                        onSelectAuto: _applyAutoConfigure,
+                        onSelectManual: _selectManualMode,
                       ),
                       ContentGroup(
                         title: strings.get('proxy_exit_group'),
@@ -827,13 +850,15 @@ class _ProxyAutoSetupPanel extends StatelessWidget {
     required this.ts,
     required this.isAutoActive,
     required this.busy,
-    required this.onAutoConfigure,
+    required this.onSelectAuto,
+    required this.onSelectManual,
   });
 
   final ThemeStrings ts;
   final bool isAutoActive;
   final bool busy;
-  final VoidCallback onAutoConfigure;
+  final VoidCallback onSelectAuto;
+  final VoidCallback onSelectManual;
 
   @override
   Widget build(BuildContext context) {
@@ -859,7 +884,9 @@ class _ProxyAutoSetupPanel extends StatelessWidget {
                     borderRadius: BorderRadius.circular(10),
                   ),
                   child: Icon(
-                    LucideIcons.wandSparkles,
+                    isAutoActive
+                        ? LucideIcons.wandSparkles
+                        : LucideIcons.slidersHorizontal,
                     size: 18,
                     color: scheme.primary,
                   ),
@@ -880,7 +907,7 @@ class _ProxyAutoSetupPanel extends StatelessWidget {
                   decoration: BoxDecoration(
                     color: isAutoActive
                         ? scheme.primaryContainer
-                        : scheme.surfaceContainerHigh,
+                        : scheme.secondaryContainer,
                     borderRadius: BorderRadius.circular(999),
                   ),
                   child: Text(
@@ -891,40 +918,45 @@ class _ProxyAutoSetupPanel extends StatelessWidget {
                       letterSpacing: 0,
                       color: isAutoActive
                           ? scheme.onPrimaryContainer
-                          : scheme.onSurfaceVariant,
+                          : scheme.onSecondaryContainer,
                     ),
                   ),
                 ),
               ],
             ),
-            const SizedBox(height: 10),
+            const SizedBox(height: 12),
+            SegmentedButton<bool>(
+              key: const ValueKey('proxy-mode-selector'),
+              segments: <ButtonSegment<bool>>[
+                ButtonSegment<bool>(
+                  value: true,
+                  icon: const Icon(LucideIcons.sparkles, size: 16),
+                  label: Text(ts.proxyAutoActiveBadge),
+                ),
+                ButtonSegment<bool>(
+                  value: false,
+                  icon: const Icon(LucideIcons.slidersHorizontal, size: 16),
+                  label: Text(ts.proxyAutoCustomBadge),
+                ),
+              ],
+              selected: <bool>{isAutoActive},
+              onSelectionChanged: busy
+                  ? null
+                  : (selection) {
+                      final wantAuto = selection.first;
+                      if (wantAuto) {
+                        onSelectAuto();
+                      } else {
+                        onSelectManual();
+                      }
+                    },
+            ),
+            const SizedBox(height: 8),
             Text(
               ts.proxyAutoSubtitle,
               style: theme.textTheme.bodySmall?.copyWith(
                 color: scheme.onSurfaceVariant,
               ),
-            ),
-            const SizedBox(height: 12),
-            Wrap(
-              spacing: 8,
-              runSpacing: 8,
-              children: <Widget>[
-                FilledButton.icon(
-                  key: const ValueKey('proxy-auto-configure'),
-                  onPressed: busy ? null : onAutoConfigure,
-                  icon: Icon(
-                    isAutoActive
-                        ? LucideIcons.circleCheck
-                        : LucideIcons.sparkles,
-                    size: 17,
-                  ),
-                  label: Text(
-                    isAutoActive
-                        ? ts.proxyAutoAlreadyOptimal
-                        : ts.proxyAutoButton,
-                  ),
-                ),
-              ],
             ),
             const SizedBox(height: 8),
             Theme(

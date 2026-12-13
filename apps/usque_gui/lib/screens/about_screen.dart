@@ -23,15 +23,12 @@ class AboutScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final strings = controller.strings;
     final themeStrings = ThemeStrings(strings.catalogId);
-    final custom = controller.themeCustomization;
     final material = MaterialLocalizations.of(context);
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
     void open(String url) => openExternalLink(context, strings, url);
 
-    final heroTextColor = custom.hasHomeCardImage
-        ? Colors.white
-        : scheme.onPrimary;
+    final heroTextColor = scheme.onPrimary;
 
     return SubPage(
       contentWidth: 880,
@@ -47,27 +44,15 @@ class AboutScreen extends StatelessWidget {
             clipBehavior: Clip.antiAlias,
             child: Stack(
               children: <Widget>[
-                if (custom.hasHomeCardImage)
-                  Positioned.fill(
-                    child: CroppedThemeImage(
-                      path: custom.homeCardImagePath,
-                      cropX: custom.homeCardCropX,
-                      cropY: custom.homeCardCropY,
-                      cropScale: custom.homeCardCropScale,
-                      quarterTurns: custom.homeCardQuarterTurns,
-                      dim: 0.35,
-                    ),
-                  ),
-                if (custom.showHomeHeroDecoration)
-                  Positioned.fill(
-                    child: IgnorePointer(
-                      child: CustomPaint(
-                        painter: ConcentricRingsPainter(
-                          color: heroTextColor.withValues(alpha: 0.16),
-                        ),
+                Positioned.fill(
+                  child: IgnorePointer(
+                    child: CustomPaint(
+                      painter: ConcentricRingsPainter(
+                        color: heroTextColor.withValues(alpha: 0.16),
                       ),
                     ),
                   ),
+                ),
                 Padding(
                   padding: const EdgeInsets.all(24),
                   child: Column(
@@ -82,15 +67,7 @@ class AboutScreen extends StatelessWidget {
                         ),
                         clipBehavior: Clip.antiAlias,
                         alignment: Alignment.center,
-                        child: custom.hasCustomIcon
-                            ? CroppedThemeImage(
-                                path: custom.customIconImagePath,
-                                cropX: custom.customIconCropX,
-                                cropY: custom.customIconCropY,
-                                cropScale: custom.customIconCropScale,
-                                quarterTurns: custom.customIconQuarterTurns,
-                              )
-                            : const UsqueLogo(size: 50),
+                        child: const UsqueLogo(size: 50),
                       ),
                       const SizedBox(height: 24),
                       Text(

@@ -90,6 +90,7 @@ class HomeScreen extends StatelessWidget {
                 compact: true,
                 banner: errorSlot,
               ),
+              _HomeUpdateBanner(controller: controller),
               SizedBox(height: UsqueSpace.xs + expansion * UsqueSpace.m),
               HomeTrafficCard(
                 controller: controller,
@@ -410,6 +411,42 @@ class _DesktopHeroCard extends StatelessWidget {
             ),
             Padding(padding: padding, child: child),
           ],
+        ),
+      );
+    },
+  );
+}
+
+class _HomeUpdateBanner extends StatelessWidget {
+  const _HomeUpdateBanner({required this.controller});
+
+  final AppController controller;
+
+  @override
+  Widget build(BuildContext context) => ControllerSelector<UpdateCheckResult?>(
+    controller: controller,
+    active: (app) => app.section == AppSection.home,
+    selector: (app) => app.updateResult,
+    builder: (context, update) {
+      if (update == null || !update.available) {
+        return const SizedBox.shrink();
+      }
+      final strings = controller.strings;
+      final version = (update.version ?? '').trim();
+      final label = version.isEmpty
+          ? strings.get('updates')
+          : '${strings.get('update_available')} $version';
+      return Padding(
+        padding: const EdgeInsets.only(bottom: UsqueSpace.m),
+        child: WarningBanner(
+          key: const ValueKey('home-update-available-banner'),
+          title: strings.get('updates'),
+          message: label,
+          action: TextButton.icon(
+            onPressed: () => controller.selectSection(AppSection.settings),
+            icon: const Icon(LucideIcons.download, size: 16),
+            label: Text(strings.get('download')),
+          ),
         ),
       );
     },

@@ -511,6 +511,29 @@ class _UpdateActions extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
+        if (update != null &&
+            !update.available &&
+            controller.updatePhase == UpdateOperationPhase.idle) ...<Widget>[
+          Row(
+            children: <Widget>[
+              Icon(
+                LucideIcons.circleCheck,
+                size: 18,
+                color: Theme.of(context).colorScheme.primary,
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Text(
+                  strings.get('already_latest'),
+                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                    color: Theme.of(context).colorScheme.onSurfaceVariant,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 10),
+        ],
         if (update?.available == true) ...<Widget>[
           Row(
             children: <Widget>[
