@@ -4149,7 +4149,9 @@ fn stop_engine_confirmed() -> bool {
     // bounded: a download unwinding a dead network must not hold the JNI stop
     // call open, which previously surfaced as "native cleanup not confirmed"
     // followed by "another native data channel is already running".
-    let downloads = endpoint_subscriptions::join_in_flight_downloads_within(Duration::from_secs(2));
+    let downloads = endpoint_subscriptions::join_in_flight_downloads_within(
+        std::time::Duration::from_secs(2),
+    );
     // A catalogue refresh must never keep the VPN runtime alive: retire the
     // runtime even when the refresh has not acknowledged its cancellation, and
     // report the unconfirmed part separately instead of skipping the stop.
