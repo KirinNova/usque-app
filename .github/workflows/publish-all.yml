@@ -418,10 +418,6 @@ jobs:
         working-directory: apps/usque_gui
         env:
           USQUE_ANDROID_ABI: all
-          USQUE_ANDROID_KEYSTORE: ${{ runner.temp }}/usque-build-only.jks
-          USQUE_ANDROID_STORE_PASSWORD: usque-build-only-password
-          USQUE_ANDROID_KEY_ALIAS: usque-build-only
-          USQUE_ANDROID_KEY_PASSWORD: usque-build-only-password
         run: |
           set -euo pipefail
           symbol_root="$RUNNER_TEMP/flutter-symbols-android"
@@ -560,7 +556,7 @@ jobs:
       - name: Remove ephemeral identity and compile output
         if: ${{ always() }}
         run: |
-          rm -f "$RUNNER_TEMP/usque-build-only.jks"
+          rm -f "${USQUE_ANDROID_KEYSTORE:-}" "$RUNNER_TEMP/usque-build-only.jks"
           rm -rf apps/usque_gui/build apps/usque_gui/android/app/src/main/jniLibs
 
 
