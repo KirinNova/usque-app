@@ -1,14 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:usque_gui/core/usque_theme.dart';
-import 'package:usque_gui/models/theme_customization.dart';
-import 'package:usque_gui/screens/about_screen.dart';
-import 'package:usque_gui/screens/theme_customization_screen.dart';
-import 'package:usque_gui/state/app_controller.dart';
-import 'package:usque_gui/widgets/suki_floating_bottom_bar.dart';
+import 'package:usque/core/usque_theme.dart';
+import 'package:usque/models/theme_customization.dart';
+import 'package:usque/screens/about_screen.dart';
+import 'package:usque/screens/theme_customization_screen.dart';
+import 'package:usque/state/app_controller.dart';
+import 'package:usque/widgets/suki_floating_bottom_bar.dart';
 
-import 'support/fake_engine_client.dart';
+import 'ui_workflow_test.dart' show WorkflowEngine;
 
 void main() {
   setUp(() {
@@ -73,7 +73,7 @@ void main() {
     testWidgets('ThemeCustomizationScreen updates controller state', (
       tester,
     ) async {
-      final controller = AppController(FakeEngineClient());
+      final controller = AppController(WorkflowEngine());
       await controller.initialize();
       addTearDown(controller.dispose);
 
@@ -148,7 +148,7 @@ void main() {
     testWidgets('AboutScreen renders Expressive AetherLink hero card', (
       tester,
     ) async {
-      final controller = AppController(FakeEngineClient());
+      final controller = AppController(WorkflowEngine());
       await controller.initialize();
       addTearDown(controller.dispose);
 

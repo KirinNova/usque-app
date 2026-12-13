@@ -129,7 +129,7 @@ class AboutScreen extends StatelessWidget {
             ),
           ),
           Panel(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 4),
             child: ExpansionTile(
               key: const PageStorageKey<String>('app-technical-details'),
               title: Text(strings.get('technical_details')),
