@@ -387,7 +387,7 @@ jobs:
               }
             }
           }
-          def prependMirror = { repos ->
+          def configureFlutterGradleRepos = { repos ->
             repos.maven {
               name = "GoogleMavenCentralMirror"
               url = mirrorUrl
@@ -395,18 +395,21 @@ jobs:
                 excludeModuleByRegex(".*", ".*\\.gradle\\.plugin")
               }
             }
-            rewriteMavenCentral(repos)
+            repos.gradlePluginPortal()
+            repos.google()
           }
           beforeSettings { settings ->
-            prependMirror(settings.pluginManagement.repositories)
-            settings.pluginManagement.repositories.gradlePluginPortal()
-            settings.pluginManagement.repositories.google()
+            if (settings.settingsDir.name == "gradle") {
+              configureFlutterGradleRepos(settings.pluginManagement.repositories)
+            }
+            rewriteMavenCentral(settings.pluginManagement.repositories)
             rewriteMavenCentral(settings.dependencyResolutionManagement.repositories)
           }
           allprojects {
-            prependMirror(buildscript.repositories)
-            buildscript.repositories.gradlePluginPortal()
-            buildscript.repositories.google()
+            if (project.name == "gradle") {
+              configureFlutterGradleRepos(buildscript.repositories)
+            }
+            rewriteMavenCentral(buildscript.repositories)
             rewriteMavenCentral(repositories)
           }
           EOF
