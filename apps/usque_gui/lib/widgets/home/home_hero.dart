@@ -196,16 +196,16 @@ class HomeConnectionHero extends StatelessWidget {
       final hasCardImage = custom.hasHomeCardImage;
       final heroBg = hasCardImage
           ? scheme.surfaceContainerHigh
-          : scheme.primaryContainer;
-      final heroTextColor = hasCardImage
-          ? Colors.white
-          : scheme.onPrimaryContainer;
+          : scheme.primary.withValues(
+              alpha: (tokens.cardOpacity + 0.15).clamp(0.35, 1.0),
+            );
+      final heroTextColor = hasCardImage ? Colors.white : scheme.onPrimary;
       final heroSubtextColor = hasCardImage
           ? Colors.white.withValues(alpha: 0.86)
-          : scheme.onPrimaryContainer.withValues(alpha: 0.78);
+          : scheme.onPrimary.withValues(alpha: 0.80);
       final badgeBg = hasCardImage
           ? Colors.black.withValues(alpha: 0.42)
-          : scheme.onPrimaryContainer.withValues(alpha: 0.14);
+          : scheme.onPrimary.withValues(alpha: 0.18);
       final heroRadius = BorderRadius.circular(
         (tokens.cardRadius + 8).clamp(18.0, 30.0),
       );
@@ -280,11 +280,11 @@ class HomeConnectionHero extends StatelessWidget {
                                 begin: Alignment.topLeft,
                                 end: Alignment.bottomRight,
                                 colors: <Color>[
-                                  scheme.primaryContainer,
+                                  heroBg,
                                   Color.lerp(
+                                    heroBg,
                                     scheme.primaryContainer,
-                                    scheme.tertiaryContainer,
-                                    0.32,
+                                    0.12,
                                   )!,
                                 ],
                               ),
