@@ -4,12 +4,12 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: Release tag (e.g. v0.4.0)
+        description: Release tag (e.g. v0.4.1)
         type: string
-        default: v0.4.0
+        default: v0.4.1
 
 concurrency:
-  group: publish-all-${{ inputs.tag || 'v0.4.0' }}
+  group: publish-all-${{ inputs.tag || 'v0.4.1' }}
   cancel-in-progress: false
 
 permissions:
@@ -21,7 +21,7 @@ env:
   CMAKE_GENERATOR: Ninja
   FLUTTER_COMMIT: 84fc5cbb223bc12f83d65b647ff8a56caf779ffd
   FLUTTER_VERSION: 3.44.7
-  RELEASE_TAG: ${{ inputs.tag || 'v0.4.0' }}
+  RELEASE_TAG: ${{ inputs.tag || 'v0.4.1' }}
 
 jobs:
   linux:
