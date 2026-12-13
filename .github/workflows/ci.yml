@@ -148,7 +148,7 @@ jobs:
 
       - name: Test pinned userspace TCP patches independently
         run: |
-          cargo test --manifest-path third_party/smoltcp-0.14.0/Cargo.toml --locked --lib
+          cargo test --manifest-path third_party/smoltcp-0.14.0/Cargo.toml --lib
           cargo test --manifest-path third_party/ts_netstack_smoltcp-0.7.1/Cargo.toml --locked --lib --tests --features std,tokio
 
   tooling-quality:
