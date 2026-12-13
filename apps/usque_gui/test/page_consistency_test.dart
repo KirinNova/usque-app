@@ -330,6 +330,8 @@ void main() {
     ]) {
       expect(find.byKey(ValueKey(key)), findsOneWidget, reason: key);
     }
+    await tester.ensureVisible(find.byKey(const ValueKey('about-licenses')));
+    await tester.pumpAndSettle();
     await tester.tap(find.byKey(const ValueKey('about-licenses')));
     await tester.pumpAndSettle();
     expect(find.byType(LicensePage), findsOneWidget);

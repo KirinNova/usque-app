@@ -1447,14 +1447,40 @@ class _MiniPhonePreview extends StatelessWidget {
     final scheme = Theme.of(context).colorScheme;
     final tokens = UsqueTokens.of(context);
     final scale = width / 96.0;
-    final cardAlpha = custom.cardOpacity;
+    final effectiveAlpha = custom.hasBackgroundImage
+        ? custom.cardOpacity.clamp(0.60, 1.0)
+        : custom.cardOpacity;
     final miniRadius = (custom.cardRadius.radius * 0.45 * scale).clamp(
       4.0,
-      22.0,
+      20.0,
     );
-    final surfaceCard = scheme.surfaceContainer.withValues(alpha: cardAlpha);
-    final heroColor = scheme.primary;
-    final onHero = scheme.onPrimary;
+    final heroRadius =
+        ((custom.cardRadius.radius + 8).clamp(18.0, 30.0) * 0.42 * scale).clamp(
+          6.0,
+          22.0,
+        );
+    final cardBase = custom.hasBackgroundImage
+        ? scheme.surfaceContainerLow
+        : scheme.surface;
+    final surfaceCard = effectiveAlpha < 0.999
+        ? cardBase.withValues(alpha: effectiveAlpha)
+        : cardBase;
+    final cardBorder = custom.borderlessCards
+        ? null
+        : Border.all(
+            color: custom.hasBackgroundImage
+                ? scheme.outlineVariant.withValues(alpha: 0.28)
+                : tokens.hairline,
+            width: 0.75,
+          );
+    final hasCardImage = custom.hasHomeCardImage;
+    final heroTextColor = hasCardImage
+        ? Colors.white
+        : scheme.onPrimaryContainer;
+    final badgeBg = hasCardImage
+        ? Colors.black.withValues(alpha: 0.42)
+        : scheme.onPrimaryContainer.withValues(alpha: 0.14);
+    final connectedColor = tokens.success;
 
     return Container(
       width: width,
@@ -1496,215 +1522,402 @@ class _MiniPhonePreview extends StatelessWidget {
                 ),
               ),
             ),
-          Padding(
-            padding: EdgeInsets.all(6 * scale),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: <Widget>[
-                SizedBox(height: 4 * scale),
-                Row(
-                  children: <Widget>[
-                    if (custom.hasCustomIcon) ...<Widget>[
-                      ClipOval(
-                        child: SizedBox(
-                          width: 12 * scale,
-                          height: 12 * scale,
-                          child: CroppedThemeImage(
-                            path: custom.customIconImagePath,
-                            cropX: custom.customIconCropX,
-                            cropY: custom.customIconCropY,
-                            cropScale: custom.customIconCropScale,
-                            quarterTurns: custom.customIconQuarterTurns,
-                            cacheWidth: 128,
-                          ),
-                        ),
-                      ),
-                      SizedBox(width: 3 * scale),
-                    ],
-                    Expanded(
-                      child: Text(
-                        custom.effectiveHomeTitle,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
-                          fontSize: 8.5 * scale,
-                          fontWeight: FontWeight.w700,
-                          color: scheme.onSurface,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-                SizedBox(height: 5 * scale),
-                // Expressive primary hero card with concentric circles
-                ClipRRect(
-                  borderRadius: BorderRadius.circular(miniRadius),
-                  child: Container(
-                    height: 50 * scale,
-                    color: heroColor.withValues(
-                      alpha: (cardAlpha + 0.15).clamp(0.3, 1.0),
-                    ),
-                    child: Stack(
-                      children: <Widget>[
-                        if (custom.hasHomeCardImage)
-                          Positioned.fill(
-                            child: CroppedThemeImage(
-                              path: custom.homeCardImagePath,
-                              cropX: custom.homeCardCropX,
-                              cropY: custom.homeCardCropY,
-                              cropScale: custom.homeCardCropScale,
-                              quarterTurns: custom.homeCardQuarterTurns,
-                              dim: 0.25,
-                              cacheWidth: 512,
-                            ),
-                          ),
-                        if (custom.showHomeHeroDecoration)
-                          Positioned.fill(
-                            child: CustomPaint(
-                              painter: ConcentricRingsPainter(
-                                color: onHero.withValues(alpha: 0.18),
-                              ),
-                            ),
-                          ),
-                        Padding(
-                          padding: EdgeInsets.all(6 * scale),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                            children: <Widget>[
-                              Container(
-                                padding: EdgeInsets.symmetric(
-                                  horizontal: 4 * scale,
-                                  vertical: 1.5 * scale,
-                                ),
-                                decoration: BoxDecoration(
-                                  color: onHero.withValues(alpha: 0.2),
-                                  borderRadius: BorderRadius.circular(
-                                    4 * scale,
-                                  ),
-                                ),
-                                child: Text(
-                                  ts.previewBadge,
-                                  style: TextStyle(
-                                    fontSize: 5 * scale,
-                                    fontWeight: FontWeight.w700,
-                                    color: onHero,
-                                  ),
-                                ),
-                              ),
-                              Text(
-                                ts.previewConnected,
-                                style: TextStyle(
-                                  fontSize: 9 * scale,
-                                  fontWeight: FontWeight.w800,
-                                  color: onHero,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ],
-                    ),
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: <Widget>[
+              Expanded(
+                child: Padding(
+                  padding: EdgeInsets.fromLTRB(
+                    6 * scale,
+                    8 * scale,
+                    6 * scale,
+                    custom.floatingBottomBar ? 4 * scale : 5 * scale,
                   ),
-                ),
-                SizedBox(height: 5 * scale),
-                // 2-column tonal stat cards
-                Row(
-                  children: <Widget>[
-                    Expanded(
-                      child: Container(
-                        height: 26 * scale,
-                        decoration: BoxDecoration(
-                          color: surfaceCard,
-                          borderRadius: BorderRadius.circular(miniRadius * 0.8),
-                        ),
-                      ),
-                    ),
-                    SizedBox(width: 4 * scale),
-                    Expanded(
-                      child: Container(
-                        height: 26 * scale,
-                        decoration: BoxDecoration(
-                          color: surfaceCard,
-                          borderRadius: BorderRadius.circular(miniRadius * 0.8),
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-                SizedBox(height: 5 * scale),
-                // Info list card
-                Expanded(
-                  child: Container(
-                    decoration: BoxDecoration(
-                      color: surfaceCard,
-                      borderRadius: BorderRadius.circular(miniRadius * 0.8),
-                    ),
-                    padding: EdgeInsets.all(5 * scale),
-                    child: Column(
-                      mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                      children: List<Widget>.generate(
-                        3,
-                        (_) => Row(
-                          children: <Widget>[
-                            Expanded(
-                              flex: 2,
-                              child: Container(
-                                height: 3 * scale,
-                                decoration: BoxDecoration(
-                                  color: scheme.onSurfaceVariant.withValues(
-                                    alpha: 0.35,
-                                  ),
-                                  borderRadius: BorderRadius.circular(2),
-                                ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: <Widget>[
+                      // Top header matching HomePhoneHeader (icon + title + account chip)
+                      Row(
+                        children: <Widget>[
+                          ClipOval(
+                            child: SizedBox(
+                              width: 11 * scale,
+                              height: 11 * scale,
+                              child: custom.hasCustomIcon
+                                  ? CroppedThemeImage(
+                                      path: custom.customIconImagePath,
+                                      cropX: custom.customIconCropX,
+                                      cropY: custom.customIconCropY,
+                                      cropScale: custom.customIconCropScale,
+                                      quarterTurns:
+                                          custom.customIconQuarterTurns,
+                                      cacheWidth: 128,
+                                    )
+                                  : DecoratedBox(
+                                      decoration: BoxDecoration(
+                                        color: scheme.primaryContainer,
+                                        shape: BoxShape.circle,
+                                      ),
+                                      child: Center(
+                                        child: Container(
+                                          width: 5 * scale,
+                                          height: 5 * scale,
+                                          decoration: BoxDecoration(
+                                            color: scheme.primary,
+                                            shape: BoxShape.circle,
+                                          ),
+                                        ),
+                                      ),
+                                    ),
+                            ),
+                          ),
+                          SizedBox(width: 3 * scale),
+                          Expanded(
+                            child: Text(
+                              custom.effectiveHomeTitle,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(
+                                fontSize: 7.5 * scale,
+                                fontWeight: FontWeight.w700,
+                                color: scheme.onSurface,
                               ),
                             ),
-                            SizedBox(width: 8 * scale),
-                            Expanded(
-                              child: Container(
-                                height: 3 * scale,
-                                decoration: BoxDecoration(
-                                  color: scheme.onSurface.withValues(
-                                    alpha: 0.45,
+                          ),
+                          Container(
+                            height: 9 * scale,
+                            width: 22 * scale,
+                            decoration: BoxDecoration(
+                              color: scheme.surfaceContainerHigh.withValues(
+                                alpha: 0.85,
+                              ),
+                              borderRadius: BorderRadius.circular(999),
+                            ),
+                          ),
+                        ],
+                      ),
+                      SizedBox(height: 5 * scale),
+                      // Expressive hero card matching HomeConnectionHero
+                      Container(
+                        height: 60 * scale,
+                        decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(heroRadius),
+                          border: custom.borderlessCards
+                              ? null
+                              : Border.all(
+                                  color: scheme.primary.withValues(alpha: 0.22),
+                                  width: 0.75,
+                                ),
+                        ),
+                        clipBehavior: Clip.antiAlias,
+                        child: Stack(
+                          children: <Widget>[
+                            if (hasCardImage) ...<Widget>[
+                              Positioned.fill(
+                                child: CroppedThemeImage(
+                                  path: custom.homeCardImagePath,
+                                  cropX: custom.homeCardCropX,
+                                  cropY: custom.homeCardCropY,
+                                  cropScale: custom.homeCardCropScale,
+                                  quarterTurns: custom.homeCardQuarterTurns,
+                                  dim: 0.22,
+                                  cacheWidth: 512,
+                                ),
+                              ),
+                              Positioned.fill(
+                                child: DecoratedBox(
+                                  decoration: BoxDecoration(
+                                    gradient: LinearGradient(
+                                      begin: Alignment.topCenter,
+                                      end: Alignment.bottomCenter,
+                                      colors: <Color>[
+                                        Colors.black.withValues(alpha: 0.14),
+                                        Colors.black.withValues(alpha: 0.56),
+                                      ],
+                                    ),
                                   ),
-                                  borderRadius: BorderRadius.circular(2),
+                                ),
+                              ),
+                            ] else
+                              Positioned.fill(
+                                child: DecoratedBox(
+                                  decoration: BoxDecoration(
+                                    gradient: LinearGradient(
+                                      begin: Alignment.topLeft,
+                                      end: Alignment.bottomRight,
+                                      colors: <Color>[
+                                        scheme.primaryContainer,
+                                        Color.lerp(
+                                          scheme.primaryContainer,
+                                          scheme.tertiaryContainer,
+                                          0.32,
+                                        )!,
+                                      ],
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            if (custom.showHomeHeroDecoration)
+                              Positioned.fill(
+                                child: CustomPaint(
+                                  painter: ConcentricRingsPainter(
+                                    color: heroTextColor.withValues(
+                                      alpha: 0.18,
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            Padding(
+                              padding: EdgeInsets.all(5 * scale),
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.stretch,
+                                children: <Widget>[
+                                  Align(
+                                    alignment: AlignmentDirectional.centerStart,
+                                    child: Container(
+                                      padding: EdgeInsets.symmetric(
+                                        horizontal: 4 * scale,
+                                        vertical: 1.5 * scale,
+                                      ),
+                                      decoration: BoxDecoration(
+                                        color: badgeBg,
+                                        borderRadius: BorderRadius.circular(
+                                          999,
+                                        ),
+                                      ),
+                                      child: Text(
+                                        ts.previewBadge,
+                                        style: TextStyle(
+                                          fontSize: 4.5 * scale,
+                                          fontWeight: FontWeight.w700,
+                                          color: heroTextColor,
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                  Expanded(
+                                    child: Center(
+                                      child: Container(
+                                        width: 24 * scale,
+                                        height: 24 * scale,
+                                        decoration: BoxDecoration(
+                                          color: scheme.surfaceContainerHighest
+                                              .withValues(alpha: 0.92),
+                                          shape: BoxShape.circle,
+                                          border: Border.all(
+                                            color: connectedColor,
+                                            width: 1.5 * scale,
+                                          ),
+                                        ),
+                                        child: Icon(
+                                          LucideIcons.power,
+                                          size: 9 * scale,
+                                          color: scheme.onSurface,
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                  Row(
+                                    mainAxisAlignment: MainAxisAlignment.center,
+                                    children: <Widget>[
+                                      Container(
+                                        width: 3.5 * scale,
+                                        height: 3.5 * scale,
+                                        decoration: BoxDecoration(
+                                          color: connectedColor,
+                                          shape: BoxShape.circle,
+                                        ),
+                                      ),
+                                      SizedBox(width: 2.5 * scale),
+                                      Text(
+                                        ts.previewConnected,
+                                        style: TextStyle(
+                                          fontSize: 6.5 * scale,
+                                          fontWeight: FontWeight.w700,
+                                          color: heroTextColor,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      SizedBox(height: 5 * scale),
+                      // Full-width traffic card matching HomeTrafficCard
+                      Container(
+                        height: 32 * scale,
+                        padding: EdgeInsets.all(5 * scale),
+                        decoration: BoxDecoration(
+                          color: surfaceCard,
+                          borderRadius: BorderRadius.circular(miniRadius),
+                          border: cardBorder,
+                        ),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: <Widget>[
+                            Row(
+                              children: <Widget>[
+                                Container(
+                                  width: 18 * scale,
+                                  height: 3.2 * scale,
+                                  decoration: BoxDecoration(
+                                    color: scheme.onSurface.withValues(
+                                      alpha: 0.7,
+                                    ),
+                                    borderRadius: BorderRadius.circular(2),
+                                  ),
+                                ),
+                                const Spacer(),
+                                Container(
+                                  width: 14 * scale,
+                                  height: 2.5 * scale,
+                                  decoration: BoxDecoration(
+                                    color: scheme.onSurfaceVariant.withValues(
+                                      alpha: 0.4,
+                                    ),
+                                    borderRadius: BorderRadius.circular(2),
+                                  ),
+                                ),
+                              ],
+                            ),
+                            Expanded(
+                              child: Padding(
+                                padding: EdgeInsets.only(top: 4 * scale),
+                                child: CustomPaint(
+                                  painter: _MiniSparklinePainter(
+                                    color: tokens.inbound,
+                                    secondary: tokens.outbound,
+                                  ),
                                 ),
                               ),
                             ),
                           ],
                         ),
                       ),
-                    ),
+                      SizedBox(height: 5 * scale),
+                      // Status details card matching HomeStatusCard
+                      Expanded(
+                        child: Container(
+                          decoration: BoxDecoration(
+                            color: surfaceCard,
+                            borderRadius: BorderRadius.circular(miniRadius),
+                            border: cardBorder,
+                          ),
+                          padding: EdgeInsets.all(5 * scale),
+                          child: Column(
+                            mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                            children: List<Widget>.generate(
+                              3,
+                              (_) => Row(
+                                children: <Widget>[
+                                  Expanded(
+                                    flex: 2,
+                                    child: Container(
+                                      height: 2.8 * scale,
+                                      decoration: BoxDecoration(
+                                        color: scheme.onSurfaceVariant
+                                            .withValues(alpha: 0.38),
+                                        borderRadius: BorderRadius.circular(2),
+                                      ),
+                                    ),
+                                  ),
+                                  SizedBox(width: 8 * scale),
+                                  Expanded(
+                                    child: Container(
+                                      height: 2.8 * scale,
+                                      decoration: BoxDecoration(
+                                        color: scheme.onSurface.withValues(
+                                          alpha: 0.55,
+                                        ),
+                                        borderRadius: BorderRadius.circular(2),
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
                 ),
-                SizedBox(height: 5 * scale),
-                // Mini floating capsule bottom bar
-                Container(
-                  height: 14 * scale,
-                  padding: EdgeInsets.symmetric(horizontal: 3 * scale),
-                  decoration: BoxDecoration(
-                    color: scheme.surfaceContainerHighest.withValues(
-                      alpha: custom.floatingBottomBar ? 0.9 : 0.7,
+              ),
+              // Bottom navigation bar matching actual floating vs standard style
+              if (custom.floatingBottomBar)
+                Padding(
+                  padding: EdgeInsets.fromLTRB(
+                    6 * scale,
+                    0,
+                    6 * scale,
+                    6 * scale,
+                  ),
+                  child: Container(
+                    height: 15 * scale,
+                    padding: EdgeInsets.symmetric(horizontal: 3 * scale),
+                    decoration: BoxDecoration(
+                      color: scheme.surfaceContainerHighest.withValues(
+                        alpha: 0.92,
+                      ),
+                      borderRadius: BorderRadius.circular(999),
                     ),
-                    borderRadius: BorderRadius.circular(
-                      custom.floatingBottomBar ? 999 : 4 * scale,
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: <Widget>[
+                        Container(
+                          width: 24 * scale,
+                          height: 9 * scale,
+                          decoration: BoxDecoration(
+                            color: scheme.primary,
+                            borderRadius: BorderRadius.circular(999),
+                          ),
+                        ),
+                        for (var i = 0; i < 3; i++)
+                          Container(
+                            width: 5.5 * scale,
+                            height: 5.5 * scale,
+                            decoration: BoxDecoration(
+                              color: scheme.onSurfaceVariant.withValues(
+                                alpha: 0.5,
+                              ),
+                              shape: BoxShape.circle,
+                            ),
+                          ),
+                      ],
+                    ),
+                  ),
+                )
+              else
+                Container(
+                  height: 18 * scale,
+                  padding: EdgeInsets.symmetric(horizontal: 6 * scale),
+                  decoration: BoxDecoration(
+                    color: scheme.surfaceContainer.withValues(
+                      alpha: custom.hasBackgroundImage ? 0.88 : 1.0,
+                    ),
+                    border: Border(
+                      top: BorderSide(color: tokens.hairline, width: 0.5),
                     ),
                   ),
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: <Widget>[
                       Container(
-                        width: 24 * scale,
+                        width: 18 * scale,
                         height: 9 * scale,
                         decoration: BoxDecoration(
-                          color: scheme.primary,
+                          color: scheme.secondaryContainer,
                           borderRadius: BorderRadius.circular(999),
                         ),
                       ),
                       for (var i = 0; i < 3; i++)
                         Container(
-                          width: 6 * scale,
-                          height: 6 * scale,
+                          width: 5.5 * scale,
+                          height: 5.5 * scale,
                           decoration: BoxDecoration(
                             color: scheme.onSurfaceVariant.withValues(
                               alpha: 0.5,
@@ -1715,13 +1928,55 @@ class _MiniPhonePreview extends StatelessWidget {
                     ],
                   ),
                 ),
-              ],
-            ),
+            ],
           ),
         ],
       ),
     );
   }
+}
+
+class _MiniSparklinePainter extends CustomPainter {
+  const _MiniSparklinePainter({required this.color, required this.secondary});
+
+  final Color color;
+  final Color secondary;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final p1 = Paint()
+      ..color = color
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.2
+      ..strokeCap = StrokeCap.round;
+    final p2 = Paint()
+      ..color = secondary
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.0
+      ..strokeCap = StrokeCap.round;
+
+    final path1 = Path()
+      ..moveTo(0, size.height * 0.82)
+      ..lineTo(size.width * 0.25, size.height * 0.78)
+      ..lineTo(size.width * 0.35, size.height * 0.18)
+      ..lineTo(size.width * 0.45, size.height * 0.80)
+      ..lineTo(size.width * 0.62, size.height * 0.45)
+      ..lineTo(size.width * 0.75, size.height * 0.82)
+      ..lineTo(size.width, size.height * 0.72);
+    final path2 = Path()
+      ..moveTo(0, size.height * 0.86)
+      ..lineTo(size.width * 0.5, size.height * 0.84)
+      ..lineTo(size.width * 0.62, size.height * 0.65)
+      ..lineTo(size.width * 0.78, size.height * 0.86)
+      ..lineTo(size.width, size.height * 0.80);
+
+    canvas.drawPath(path1, p1);
+    canvas.drawPath(path2, p2);
+  }
+
+  @override
+  bool shouldRepaint(covariant _MiniSparklinePainter oldDelegate) =>
+      oldDelegate.color != color || oldDelegate.secondary != secondary;
 }
 
 class _RgbSliderRow extends StatelessWidget {
