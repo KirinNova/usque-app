@@ -128,13 +128,29 @@ class ThemeStrings {
     '未設定 · 目前使用純色主題背景',
   );
   String get customBgPickButton => _pick('Choose image', '选择图片', '選擇圖片');
+  String get customBgReplaceButton => _pick('Change image', '更换图片', '更換圖片');
   String get customBgPathButton => _pick('Set path', '输入路径', '輸入路徑');
-  String get customBgClearButton => _pick('Remove', '清除背景', '清除背景');
+  String get customBgClearButton =>
+      _pick('Remove background', '清除背景', '清除背景');
+  String get homeCardBgClearButton =>
+      _pick('Remove card image', '清除卡片背景', '清除卡片背景');
+  String get customIconClearButton =>
+      _pick('Reset icon', '恢复默认图标', '恢復預設圖示');
+  String get homeCardBgApplied =>
+      _pick('Home card background updated', '首页卡片背景已生效', '首頁卡片背景已生效');
+  String get homeCardBgCleared =>
+      _pick('Home card background removed', '已清除首页卡片背景', '已清除首頁卡片背景');
   String get cropDialogTitle => _pick('Crop image', '裁切图片', '裁切圖片');
+  String get cropIconTitle => _pick('Crop icon', '裁切图标', '裁切圖示');
   String get cropDialogHint => _pick(
     'Drag or pinch to frame; pick a ratio template below',
     '拖动或双指缩放调整画面，下方可切换裁切比例模板',
     '拖曳或雙指縮放調整畫面，下方可切換裁切比例範本',
+  );
+  String get cropDialogHintIcon => _pick(
+    'Drag or pinch to frame your circular icon',
+    '拖动或双指缩放调整圆形图标构图',
+    '拖曳或雙指縮放調整圓形圖示構圖',
   );
   String get cropRatioScreen => _pick('Screen', '屏幕比例', '螢幕比例');
   String get cropUseOriginal => _pick('Use original', '使用原图', '使用原圖');
@@ -287,9 +303,9 @@ class ThemeStrings {
   String get proxyAutoActiveBadge => _pick('Auto', '自动模式', '自動模式');
   String get proxyAutoCustomBadge => _pick('Manual', '手动模式', '手動模式');
   String get proxyAutoSubtitle => _pick(
-    'Uses HTTP/3 with automatic HTTP/2 fallback, smart IPv4/IPv6 selection, encrypted remote DNS, and safe local SOCKS5/HTTP listeners for stable connections.',
-    '默认启用自动协议回退（HTTP/3 优先，弱网自动切 HTTP/2）、智能 IPv4/IPv6 选路、防泄露远端 DNS 与本机安全回环监听，保障连接稳定。',
-    '預設啟用自動協定回退（HTTP/3 優先，弱網自動切 HTTP/2）、智慧 IPv4/IPv6 選路、防洩漏遠端 DNS 與本機安全回環監聽，保障連線穩定。',
+    'Uses HTTP/3 with automatic HTTP/2 fallback, BBR congestion control, parallel MASQUE tunnels when supported, smart IPv4/IPv6 routing, and encrypted remote DNS for fast, stable connections.',
+    '自动启用 HTTP/3 优先（弱网自动回退 HTTP/2）、BBR 拥塞控制加速、多路并发 MASQUE 通道、智能 IPv4/IPv6 选路与防泄露远端 DNS，兼顾连接速度与稳定性。',
+    '自動啟用 HTTP/3 優先（弱網自動回退 HTTP/2）、BBR 壅塞控制加速、多路併發 MASQUE 通道、智慧 IPv4/IPv6 選路與防洩漏遠端 DNS，兼顧連線速度與穩定性。',
   );
   String get proxyAutoButton =>
       _pick('Auto configure (Recommended)', '自动配置（推荐）', '自動設定（推薦）');
@@ -328,4 +344,35 @@ class ThemeStrings {
     'Cloudflare WARP / MASQUE 客户端',
     'Cloudflare WARP / MASQUE 用戶端',
   );
+
+  String get aboutDisclaimerTitle =>
+      _pick('Disclaimer & Acceptable Use', '免责声明与合规使用须知', '免責聲明與合規使用須知');
+
+  List<String> get aboutDisclaimerItems => <String>[
+    _pick(
+      'Tool neutrality: AetherLink is an open-source network encryption and proxy client intended solely for connectivity testing, privacy protection, and technical research. It does not provide, host, or endorse any proxy servers or exit nodes.',
+      '工具性质：AetherLink 为开源网络加密与代理客户端工具，仅用于网络连通性测试、隐私保护及技术学习研究，不提供、不托管也不推荐任何代理服务器或出站节点。',
+      '工具性質：AetherLink 為開源網路加密與代理用戶端工具，僅用於網路連通性測試、隱私保護及技術學習研究，不提供、不託管亦不推薦任何代理伺服器或出站節點。',
+    ),
+    _pick(
+      'Legal compliance: You must strictly comply with all applicable laws and regulations in your country or region. Any unlawful, infringing, abusive, or unauthorized use is strictly prohibited.',
+      '合法合规：请严格遵守您所在国家或地区的法律法规与网络管理规定，严禁将本软件用于任何违法违规、侵权、攻击或未经授权的访问行为。',
+      '合法合規：請嚴格遵守您所在國家或地區的法律法規與網路管理規定，嚴禁將本軟體用於任何違法違規、侵權、攻擊或未經授權的存取行為。',
+    ),
+    _pick(
+      'User responsibility: You are solely responsible for all network activity, data risks, and legal consequences arising from using this software. The authors and contributors assume no direct or joint liability.',
+      '责任自负：因使用或滥用本软件所产生的一切网络行为、数据风险及法律后果均由使用者自行承担，开发者与贡献者不承担任何直接或连带责任。',
+      '責任自負：因使用或濫用本軟體所產生的一切網路行為、資料風險及法律後果均由使用者自行承擔，開發者與貢獻者不承擔任何直接或連帶責任。',
+    ),
+    _pick(
+      'Third-party services: This is an independent, unofficial client not affiliated with or endorsed by Cloudflare or any third-party provider. No warranty is made regarding third-party availability, speed, or policy changes.',
+      '第三方服务：本软件为独立非官方客户端，与 Cloudflare 及其他第三方服务商无隶属、合作或背书关系，不对第三方服务的可用性、速率或条款变更作出保证。',
+      '第三方服務：本軟體為獨立非官方用戶端，與 Cloudflare 及其他第三方服務商無隸屬、合作或背書關係，不對第三方服務的可用性、速率或條款變更作出保證。',
+    ),
+    _pick(
+      'Local privacy: Account credentials, routing rules, and theme settings are stored locally on your device. This software does not collect, log, or upload your personal data or browsing history.',
+      '本地隐私：账号凭据、分流规则与主题设置均仅保存在您的设备本地，本软件不会收集、记录或上传您的个人身份信息或网络浏览历史。',
+      '本地隱私：帳號憑證、分流規則與主題設定均僅保存在您的裝置本地，本軟體不會收集、記錄或上傳您的個人身分資訊或網路瀏覽歷史。',
+    ),
+  ];
 }

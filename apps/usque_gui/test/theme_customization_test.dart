@@ -35,6 +35,11 @@ void main() {
         homeCardCropX: 0.15,
         homeCardCropY: -0.3,
         homeCardCropScale: 1.4,
+        customIconImagePath: '/tmp/icon.png',
+        customIconCropX: 0.2,
+        customIconCropY: -0.1,
+        customIconCropScale: 1.5,
+        customIconQuarterTurns: 1,
         floatingBottomBar: true,
         floatingBottomBarBlur: false,
         navigationBadge: false,
@@ -50,6 +55,7 @@ void main() {
       expect(parsed!.effectiveHomeTitle, equals('My AetherLink'));
       expect(parsed.hasBackgroundImage, isTrue);
       expect(parsed.hasHomeCardImage, isTrue);
+      expect(parsed.hasCustomIcon, isTrue);
     });
 
     test('parses HEX color strings and rejects invalid input', () {

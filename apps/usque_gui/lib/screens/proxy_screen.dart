@@ -92,6 +92,7 @@ class _ProxyScreenState extends State<ProxyScreen> {
       if (_editingAccountId != widget.controller.activeProfile.id ||
           !listEquals(_proxyValues(proxy), _baseline)) {
         _saved = false;
+        _manualModeSelected = false;
         _load(proxy);
       }
     }
@@ -199,10 +200,37 @@ class _ProxyScreenState extends State<ProxyScreen> {
         profile.mtu == UsqueProfile.defaultMtu;
   }
 
+  CongestionControlAlgorithm _recommendedCongestionControl(
+    UsqueProfile profile,
+  ) {
+    final supported =
+        widget.controller.engineCapabilities?.h3CongestionControlAlgorithms ??
+        const <CongestionControlAlgorithm>[];
+    if (supported.contains(CongestionControlAlgorithm.bbr3)) {
+      return CongestionControlAlgorithm.bbr3;
+    }
+    if (supported.contains(CongestionControlAlgorithm.bbr)) {
+      return CongestionControlAlgorithm.bbr;
+    }
+    return profile.congestionControl;
+  }
+
+  int _recommendedMasqueConnections(UsqueProfile profile) {
+    final caps = widget.controller.engineCapabilities;
+    final maxConns = caps?.maxMasqueConnections ?? 0;
+    final l4Ok =
+        profile.dataPlane != DataPlaneMode.l4Proxy ||
+        (caps?.l4MasqueConnections ?? false);
+    if (l4Ok && maxConns >= 2) return 2;
+    return UsqueProfile.defaultMasqueConnections;
+  }
+
   Future<void> _applyAutoConfigure() async {
     if (_saving) return;
     final profile = widget.controller.activeProfile;
     final ts = ThemeStrings(widget.controller.strings.catalogId);
+    final cc = _recommendedCongestionControl(profile);
+    final conns = _recommendedMasqueConnections(profile);
     setState(() {
       _saving = true;
       _saveError = null;
@@ -214,6 +242,8 @@ class _ProxyScreenState extends State<ProxyScreen> {
       ipPolicy: IpPolicy.automatic,
       endpointSelection: EndpointSelection.automatic,
       mtu: UsqueProfile.defaultMtu,
+      congestionControl: cc,
+      masqueConnections: conns,
       frontends: profile.frontends.copyWith(
         tunnel: widget.controller.tunnelOutputSupported,
         socks5: true,
@@ -223,19 +253,23 @@ class _ProxyScreenState extends State<ProxyScreen> {
         socksIpv4: '127.0.0.1',
         socksIpv6: '::1',
         socksPort: 1080,
+        socksListeners: const <String>[],
         httpIpv4: '127.0.0.1',
         httpIpv6: '::1',
         httpPort: 8080,
+        httpListeners: const <String>[],
         dnsMode: ProxyDnsMode.remote,
       ),
     );
     final applied = await widget.controller.saveNetwork(
       updated,
-      changedFields: const <String>[
+      changedFields: <String>[
         'transport',
         'ip_policy',
         'endpoint',
         'mtu',
+        if (cc != profile.congestionControl) 'congestion_control',
+        if (conns != profile.masqueConnections) 'masque_connections',
         'frontends',
         'proxy.socks5_listeners',
         'proxy.http_listeners',

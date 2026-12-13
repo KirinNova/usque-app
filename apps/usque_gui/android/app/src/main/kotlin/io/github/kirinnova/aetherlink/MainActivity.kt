@@ -184,6 +184,16 @@ class MainActivity : FlutterFragmentActivity() {
                                 temp.copyTo(target, overwrite = true)
                                 temp.delete()
                             }
+                            assetDir
+                                .listFiles()
+                                ?.filter { it.name.endsWith(".tmp") }
+                                ?.forEach { it.delete() }
+                            assetDir
+                                .listFiles()
+                                ?.filter { it.name.startsWith("theme_asset_") && it.name.endsWith(".img") }
+                                ?.sortedByDescending { it.lastModified() }
+                                ?.drop(8)
+                                ?.forEach { it.delete() }
                             target.absolutePath
                         }.getOrNull()
                     runOnUiThread {
@@ -610,7 +620,7 @@ class MainActivity : FlutterFragmentActivity() {
                         themeBackgroundImagePicker.launch(arrayOf("image/*"))
                     } catch (_: Exception) {
                         pendingThemeBackgroundResult = null
-                        result.success(null)
+                        result.error("THEME_BG_UNAVAILABLE", "No Android document provider is available.", null)
                     }
                 }
             } else if (call.method == "updatePlatformLocale") {

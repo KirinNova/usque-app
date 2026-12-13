@@ -114,7 +114,11 @@ class HomeScreen extends StatelessWidget {
         child: _DesktopHome(
           controller: controller,
           strings: strings,
-          header: [notice, errorSlot],
+          header: [
+            notice,
+            errorSlot,
+            _HomeUpdateBanner(controller: controller),
+          ],
           onOpenChainProxy: onOpenChainProxy ?? openChainProxy,
         ),
       ),
@@ -437,7 +441,7 @@ class _HomeUpdateBanner extends StatelessWidget {
           ? strings.get('updates')
           : '${strings.get('update_available')} $version';
       return Padding(
-        padding: const EdgeInsets.only(bottom: UsqueSpace.m),
+        padding: const EdgeInsets.only(top: UsqueSpace.s, bottom: UsqueSpace.m),
         child: WarningBanner(
           key: const ValueKey('home-update-available-banner'),
           title: strings.get('updates'),

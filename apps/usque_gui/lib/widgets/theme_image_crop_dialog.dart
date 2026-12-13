@@ -351,18 +351,22 @@ class _ThemeImageCropScreenState extends State<_ThemeImageCropScreen> {
                                   .clamp(1.0, 3.0);
                             }
                             final sensitivity = 1.5 / _cropScale;
-                            _cropX =
-                                (_cropX -
-                                        details.focalPointDelta.dx /
-                                            cropW *
-                                            sensitivity)
-                                    .clamp(-1.0, 1.0);
-                            _cropY =
-                                (_cropY -
-                                        details.focalPointDelta.dy /
-                                            cropH *
-                                            sensitivity)
-                                    .clamp(-1.0, 1.0);
+                            final rawDx =
+                                details.focalPointDelta.dx /
+                                cropW *
+                                sensitivity;
+                            final rawDy =
+                                details.focalPointDelta.dy /
+                                cropH *
+                                sensitivity;
+                            final (rotDx, rotDy) = switch (_quarterTurns) {
+                              1 => (rawDy, -rawDx),
+                              2 => (-rawDx, -rawDy),
+                              3 => (-rawDy, rawDx),
+                              _ => (rawDx, rawDy),
+                            };
+                            _cropX = (_cropX - rotDx).clamp(-1.0, 1.0);
+                            _cropY = (_cropY - rotDy).clamp(-1.0, 1.0);
                           });
                         },
                         child: Container(
@@ -422,35 +426,37 @@ class _ThemeImageCropScreenState extends State<_ThemeImageCropScreen> {
                         color: scheme.onSurfaceVariant,
                       ),
                     ),
-                    const SizedBox(height: 10),
-                    SingleChildScrollView(
-                      scrollDirection: Axis.horizontal,
-                      child: Row(
-                        children: <Widget>[
-                          for (final ratio
-                              in ThemeCropRatio.values) ...<Widget>[
-                            FilterChip(
-                              selected: _ratio == ratio,
-                              showCheckmark: false,
-                              avatar: _ratio == ratio
-                                  ? const Icon(Icons.check_rounded, size: 17)
-                                  : null,
-                              label: Text(_ratioLabel(ratio)),
-                              shape: const StadiumBorder(),
-                              onSelected: (_) {
-                                setState(() {
-                                  _ratio = ratio;
-                                  _cropX = 0.0;
-                                  _cropY = 0.0;
-                                  _cropScale = 1.0;
-                                });
-                              },
-                            ),
-                            const SizedBox(width: 8),
+                    if (!widget.circularPreview) ...<Widget>[
+                      const SizedBox(height: 10),
+                      SingleChildScrollView(
+                        scrollDirection: Axis.horizontal,
+                        child: Row(
+                          children: <Widget>[
+                            for (final ratio
+                                in ThemeCropRatio.values) ...<Widget>[
+                              FilterChip(
+                                selected: _ratio == ratio,
+                                showCheckmark: false,
+                                avatar: _ratio == ratio
+                                    ? const Icon(Icons.check_rounded, size: 17)
+                                    : null,
+                                label: Text(_ratioLabel(ratio)),
+                                shape: const StadiumBorder(),
+                                onSelected: (_) {
+                                  setState(() {
+                                    _ratio = ratio;
+                                    _cropX = 0.0;
+                                    _cropY = 0.0;
+                                    _cropScale = 1.0;
+                                  });
+                                },
+                              ),
+                              const SizedBox(width: 8),
+                            ],
                           ],
-                        ],
+                        ),
                       ),
-                    ),
+                    ],
                     const SizedBox(height: 10),
                     Row(
                       children: <Widget>[
@@ -476,7 +482,7 @@ class _ThemeImageCropScreenState extends State<_ThemeImageCropScreen> {
                             value: _cropScale,
                             min: 1.0,
                             max: 3.0,
-                            divisions: 20,
+                            divisions: 40,
                             onChanged: (v) => setState(() => _cropScale = v),
                           ),
                         ),

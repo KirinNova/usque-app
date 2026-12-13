@@ -89,8 +89,8 @@ class _ThemeCustomizationScreenState extends State<ThemeCustomizationScreen> {
       imagePath: imagePath,
       initialRatio: initialRatio,
       circularPreview: circularPreview,
-      title: ts.cropDialogTitle,
-      hint: ts.cropDialogHint,
+      title: circularPreview ? ts.cropIconTitle : ts.cropDialogTitle,
+      hint: circularPreview ? ts.cropDialogHintIcon : ts.cropDialogHint,
       screenRatioLabel: ts.cropRatioScreen,
       useOriginalLabel: ts.cropUseOriginal,
       rotateLabel: ts.cropRotateLabel,
@@ -141,7 +141,7 @@ class _ThemeCustomizationScreenState extends State<ThemeCustomizationScreen> {
         homeCardQuarterTurns: crop.quarterTurns,
       ),
     );
-    _showSnack(ts.customBgApplied);
+    _showSnack(ts.homeCardBgApplied);
   }
 
   Future<void> _applyCustomIconWithCrop(
@@ -167,33 +167,42 @@ class _ThemeCustomizationScreenState extends State<ThemeCustomizationScreen> {
     _showSnack(ts.customIconApplied);
   }
 
-  Future<void> _pickBackgroundImage(ThemeStrings ts) async {
+  Future<void> _pickBackgroundImage(
+    ThemeStrings ts,
+    ThemeCustomization custom,
+  ) async {
     final picked = await ThemeBackgroundPicker.pickImagePath();
     if (!mounted) return;
     if (!picked.available) {
-      _showSnack(ts.customBgUnavailable);
+      await _openBackgroundPathDialog(ts, custom);
       return;
     }
     if (picked.path == null) return;
     await _applyBackgroundWithCrop(ts, picked.path!);
   }
 
-  Future<void> _pickHomeCardImage(ThemeStrings ts) async {
+  Future<void> _pickHomeCardImage(
+    ThemeStrings ts,
+    ThemeCustomization custom,
+  ) async {
     final picked = await ThemeBackgroundPicker.pickImagePath();
     if (!mounted) return;
     if (!picked.available) {
-      _showSnack(ts.customBgUnavailable);
+      await _openHomeCardPathDialog(ts, custom);
       return;
     }
     if (picked.path == null) return;
     await _applyHomeCardWithCrop(ts, picked.path!);
   }
 
-  Future<void> _pickCustomIconImage(ThemeStrings ts) async {
+  Future<void> _pickCustomIconImage(
+    ThemeStrings ts,
+    ThemeCustomization custom,
+  ) async {
     final picked = await ThemeBackgroundPicker.pickImagePath();
     if (!mounted) return;
     if (!picked.available) {
-      _showSnack(ts.customBgUnavailable);
+      await _openCustomIconPathDialog(ts, custom);
       return;
     }
     if (picked.path == null) return;
@@ -269,7 +278,7 @@ class _ThemeCustomizationScreenState extends State<ThemeCustomizationScreen> {
       await controller.setThemeCustomization(
         custom.copyWith(clearHomeCardImage: true),
       );
-      _showSnack(ts.customBgCleared);
+      _showSnack(ts.homeCardBgCleared);
       return;
     }
     await _applyHomeCardWithCrop(ts, applied);
@@ -862,16 +871,12 @@ class _ThemeCustomizationScreenState extends State<ThemeCustomizationScreen> {
                 children: <Widget>[
                   FilledButton.icon(
                     key: const ValueKey('theme-pick-bg-button'),
-                    onPressed: () => unawaited(_pickBackgroundImage(ts)),
-                    icon: const Icon(LucideIcons.imagePlus, size: 17),
-                    label: Text(ts.customBgPickButton),
-                  ),
-                  OutlinedButton.icon(
-                    key: const ValueKey('theme-bg-path-button'),
                     onPressed: () =>
-                        unawaited(_openBackgroundPathDialog(ts, custom)),
-                    icon: const Icon(LucideIcons.folderOpen, size: 17),
-                    label: Text(ts.customBgPathButton),
+                        unawaited(_pickBackgroundImage(ts, custom)),
+                    icon: const Icon(LucideIcons.imagePlus, size: 17),
+                    label: Text(
+                      hasBg ? ts.customBgReplaceButton : ts.customBgPickButton,
+                    ),
                   ),
                   if (hasBg)
                     OutlinedButton.icon(
@@ -1072,24 +1077,22 @@ class _ThemeCustomizationScreenState extends State<ThemeCustomizationScreen> {
                 runSpacing: 8,
                 children: <Widget>[
                   FilledButton.icon(
-                    onPressed: () => unawaited(_pickHomeCardImage(ts)),
+                    onPressed: () => unawaited(_pickHomeCardImage(ts, custom)),
                     icon: const Icon(LucideIcons.imagePlus, size: 17),
-                    label: Text(ts.customBgPickButton),
-                  ),
-                  OutlinedButton.icon(
-                    onPressed: () =>
-                        unawaited(_openHomeCardPathDialog(ts, custom)),
-                    icon: const Icon(LucideIcons.folderOpen, size: 17),
-                    label: Text(ts.customBgPathButton),
+                    label: Text(
+                      custom.hasHomeCardImage
+                          ? ts.customBgReplaceButton
+                          : ts.customBgPickButton,
+                    ),
                   ),
                   if (custom.hasHomeCardImage)
                     OutlinedButton.icon(
                       onPressed: () {
                         _update(custom.copyWith(clearHomeCardImage: true));
-                        _showSnack(ts.customBgCleared);
+                        _showSnack(ts.homeCardBgCleared);
                       },
                       icon: const Icon(LucideIcons.trash2, size: 17),
-                      label: Text(ts.customBgClearButton),
+                      label: Text(ts.homeCardBgClearButton),
                     ),
                 ],
               ),
@@ -1145,15 +1148,14 @@ class _ThemeCustomizationScreenState extends State<ThemeCustomizationScreen> {
                 runSpacing: 8,
                 children: <Widget>[
                   FilledButton.icon(
-                    onPressed: () => unawaited(_pickCustomIconImage(ts)),
-                    icon: const Icon(LucideIcons.imagePlus, size: 17),
-                    label: Text(ts.customBgPickButton),
-                  ),
-                  OutlinedButton.icon(
                     onPressed: () =>
-                        unawaited(_openCustomIconPathDialog(ts, custom)),
-                    icon: const Icon(LucideIcons.folderOpen, size: 17),
-                    label: Text(ts.customBgPathButton),
+                        unawaited(_pickCustomIconImage(ts, custom)),
+                    icon: const Icon(LucideIcons.imagePlus, size: 17),
+                    label: Text(
+                      custom.hasCustomIcon
+                          ? ts.customBgReplaceButton
+                          : ts.customBgPickButton,
+                    ),
                   ),
                   if (custom.hasCustomIcon)
                     OutlinedButton.icon(
@@ -1161,8 +1163,8 @@ class _ThemeCustomizationScreenState extends State<ThemeCustomizationScreen> {
                         _update(custom.copyWith(clearCustomIconImage: true));
                         _showSnack(ts.customIconCleared);
                       },
-                      icon: const Icon(LucideIcons.trash2, size: 17),
-                      label: Text(ts.customBgClearButton),
+                      icon: const Icon(LucideIcons.rotateCcw, size: 17),
+                      label: Text(ts.customIconClearButton),
                     ),
                 ],
               ),

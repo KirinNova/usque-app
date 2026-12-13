@@ -681,10 +681,19 @@ class UsqueTheme {
       ),
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
-        fillColor: scheme.surfaceContainerLow,
+        fillColor: tokens.hasCustomBackground
+            ? scheme.surfaceContainerHigh.withValues(
+                alpha: (tokens.cardOpacity + 0.12).clamp(0.65, 0.96),
+              )
+            : scheme.surfaceContainerLow,
         hintStyle: text.bodyMedium?.copyWith(color: scheme.onSurfaceVariant),
         labelStyle: text.bodyMedium?.copyWith(color: scheme.onSurfaceVariant),
-        floatingLabelStyle: text.labelMedium?.copyWith(color: scheme.primary),
+        floatingLabelStyle: text.labelMedium?.copyWith(
+          color: scheme.primary,
+          backgroundColor: tokens.hasCustomBackground
+              ? scheme.surface.withValues(alpha: 0.72)
+              : null,
+        ),
         helperStyle: text.bodySmall?.copyWith(color: scheme.onSurfaceVariant),
         errorStyle: text.bodySmall?.copyWith(color: scheme.error),
         contentPadding: const EdgeInsets.symmetric(

@@ -540,7 +540,8 @@ class ContentGroup extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    return Column(
+    final tokens = UsqueTokens.of(context);
+    final content = Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Padding(
@@ -564,6 +565,24 @@ class ContentGroup extends StatelessWidget {
         const SizedBox(height: 4),
         ContentList(children: children),
       ],
+    );
+    if (!tokens.hasCustomBackground) {
+      return content;
+    }
+    final surfaceAlpha = tokens.cardOpacity.clamp(0.55, 1.0);
+    return Material(
+      color: theme.colorScheme.surface.withValues(alpha: surfaceAlpha),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(tokens.cardRadius),
+        side: tokens.borderlessCards
+            ? BorderSide.none
+            : BorderSide(color: tokens.hairline),
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 12),
+        child: content,
+      ),
     );
   }
 }

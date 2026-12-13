@@ -110,6 +110,42 @@ class AboutScreen extends StatelessWidget {
             ),
           ),
           Panel(
+            key: const ValueKey('about-disclaimer-panel'),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: <Widget>[
+                Row(
+                  children: <Widget>[
+                    Icon(
+                      LucideIcons.shieldAlert,
+                      size: 18,
+                      color: scheme.primary,
+                    ),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Text(
+                        themeStrings.aboutDisclaimerTitle,
+                        style: theme.textTheme.titleMedium,
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 10),
+                for (final (idx, item)
+                    in themeStrings.aboutDisclaimerItems.indexed) ...<Widget>[
+                  if (idx > 0) const SizedBox(height: 8),
+                  Text(
+                    '${idx + 1}. $item',
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      color: scheme.onSurfaceVariant,
+                      height: 1.45,
+                    ),
+                  ),
+                ],
+              ],
+            ),
+          ),
+          Panel(
             padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
             child: ContentList(
               children: <Widget>[
