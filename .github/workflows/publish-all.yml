@@ -73,7 +73,6 @@ jobs:
 
   windows:
     name: Windows ${{ matrix.label }} compile
-    if: ${{ !inputs.macos_utun && !inputs.macos_tun_e2e && !inputs.macos_live_warp && !inputs.android_per_app_e2e && (github.event_name != 'pull_request' || !github.event.pull_request.draft) }}
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 360
     permissions:
@@ -392,7 +391,6 @@ jobs:
 
   android:
     name: Android ARMv8, x64, ARMv7, and universal compile
-    if: ${{ !inputs.macos_utun && !inputs.macos_tun_e2e && !inputs.macos_live_warp && !inputs.android_per_app_e2e && (github.event_name != 'pull_request' || !github.event.pull_request.draft) }}
     runs-on: ubuntu-24.04
     timeout-minutes: 240
     steps:
@@ -468,10 +466,12 @@ jobs:
           printf '%s' "$KEYSTORE_B64" | base64 --decode > "$keystore"
           chmod 600 "$keystore"
           keytool -list -v -keystore "$keystore" -alias "$KEY_ALIAS" -storepass "$STORE_PASS" | grep -E "Alias name:|Valid from:|SHA256:"
-          echo "USQUE_ANDROID_KEYSTORE=$keystore" >> "$GITHUB_ENV"
-          echo "USQUE_ANDROID_STORE_PASSWORD=$STORE_PASS" >> "$GITHUB_ENV"
-          echo "USQUE_ANDROID_KEY_ALIAS=$KEY_ALIAS" >> "$GITHUB_ENV"
-          echo "USQUE_ANDROID_KEY_PASSWORD=$KEY_PASS" >> "$GITHUB_ENV"
+          {
+            echo "USQUE_ANDROID_KEYSTORE=$keystore"
+            echo "USQUE_ANDROID_STORE_PASSWORD=$STORE_PASS"
+            echo "USQUE_ANDROID_KEY_ALIAS=$KEY_ALIAS"
+            echo "USQUE_ANDROID_KEY_PASSWORD=$KEY_PASS"
+          } >> "$GITHUB_ENV"
 
       - name: Build signed split and universal Release APKs
         working-directory: apps/usque_gui
