@@ -84,10 +84,14 @@ class _ProxyScreenState extends State<ProxyScreen> {
     super.didUpdateWidget(oldWidget);
     // Account switches and external changes may refresh clean fields. Never
     // overwrite a shared-network draft or an in-flight apply with a snapshot.
+    if (widget.controller.section != AppSection.proxy && _saved) {
+      _saved = false;
+    }
     if (!_dirty && !_saving) {
       final proxy = widget.controller.activeProfile.proxy;
       if (_editingAccountId != widget.controller.activeProfile.id ||
           !listEquals(_proxyValues(proxy), _baseline)) {
+        _saved = false;
         _load(proxy);
       }
     }
@@ -241,7 +245,7 @@ class _ProxyScreenState extends State<ProxyScreen> {
     if (!mounted) return;
     setState(() {
       _saving = false;
-      _saved = applied;
+      _saved = false;
       if (applied) {
         _manualModeSelected = false;
         _load(widget.controller.activeProfile.proxy);
