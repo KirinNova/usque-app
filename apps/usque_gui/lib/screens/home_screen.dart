@@ -433,10 +433,8 @@ class _HomeUpdateBanner extends StatelessWidget {
   Widget build(BuildContext context) => ControllerSelector<_UpdateBannerView>(
     controller: controller,
     active: (app) => app.section == AppSection.home,
-    selector: (app) => (
-      update: app.updateResult,
-      dismissed: app.updateBannerDismissed,
-    ),
+    selector: (app) =>
+        (update: app.updateResult, dismissed: app.updateBannerDismissed),
     builder: (context, view) {
       final update = view.update;
       if (view.dismissed || update == null || !update.available) {
